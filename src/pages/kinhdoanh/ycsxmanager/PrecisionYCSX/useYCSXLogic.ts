@@ -160,7 +160,7 @@ export const useYCSXLogic = () => {
           isNewCode = true;
         }
       })
-      .catch(() => {});
+      .catch(() => { });
     return isNewCode;
   };
 
@@ -643,8 +643,8 @@ export const useYCSXLogic = () => {
     let isApprovedSampleMonitor: boolean =
       getCompany() === "PVN" && loaisx !== "04"
         ? await f_checkG_CODE_EXISTS_AND_APPROVED_SAMPLE_MONITOR(
-            selectedCode?.G_CODE ?? ""
-          )
+          selectedCode?.G_CODE ?? ""
+        )
         : true;
 
     let checkCodInfo = await f_getCodeInfo({
@@ -957,8 +957,8 @@ export const useYCSXLogic = () => {
       let isApprovedSampleMonitor: boolean =
         getCompany() === "PVN" && uploadExcelJson[i].CODE_55 !== "04"
           ? await f_checkG_CODE_EXISTS_AND_APPROVED_SAMPLE_MONITOR(
-              uploadExcelJson[i].G_CODE ?? ""
-            )
+            uploadExcelJson[i].G_CODE ?? ""
+          )
           : true;
       if (!isBOMGiaHasMain) err_code = 10;
       if (!isBOMMatching) err_code = 11;
@@ -1049,8 +1049,8 @@ export const useYCSXLogic = () => {
       let isApprovedSampleMonitor: boolean =
         getCompany() === "PVN" && uploadExcelJson[i].CODE_55 !== "04"
           ? await f_checkG_CODE_EXISTS_AND_APPROVED_SAMPLE_MONITOR(
-              uploadExcelJson[i].G_CODE ?? ""
-            )
+            uploadExcelJson[i].G_CODE ?? ""
+          )
           : true;
       if (!isBOMGiaHasMain) err_code = 10;
       if (!isBOMMatching) err_code = 11;
@@ -1152,7 +1152,7 @@ export const useYCSXLogic = () => {
             CK_TDYCSX: tonkho_tdycsx.TONG_TON_KIEM,
             PDUYET:
               pobalance_tdycsx.PO_BALANCE > 0 ||
-              uploadExcelJson[i].CODE_55 === "04"
+                uploadExcelJson[i].CODE_55 === "04"
                 ? 1
                 : 0,
             BLOCK_TDYCSX: tonkho_tdycsx.BLOCK_QTY,
@@ -1190,8 +1190,8 @@ export const useYCSXLogic = () => {
             REMK:
               uploadExcelJson[i].PHANLOAI !== "GD"
                 ? next_process_lot_no_p501 +
-                  " REMARK: " +
-                  (uploadExcelJson[i].REMK ?? "")
+                " REMARK: " +
+                (uploadExcelJson[i].REMK ?? "")
                 : "GD: " + (uploadExcelJson[i].REMK ?? ""),
             PROD_REQUEST_DATE: moment().format("YYYYMMDD"),
             PROD_REQUEST_NO: next_prod_request_no,
@@ -1237,7 +1237,7 @@ export const useYCSXLogic = () => {
             CK_TDYCSX: tonkho_tdycsx.TONG_TON_KIEM,
             PDUYET:
               pobalance_tdycsx.PO_BALANCE > 0 ||
-              uploadExcelJson[i].CODE_55 === "04"
+                uploadExcelJson[i].CODE_55 === "04"
                 ? 1
                 : 0,
             BLOCK_TDYCSX: tonkho_tdycsx.BLOCK_QTY,
@@ -1530,7 +1530,9 @@ export const useYCSXLogic = () => {
           id_congviec,
           prodrequestno
         );
+        console.log('id cong viec ton tai:', false);
         if (!checkIDcongViecTonTai) {
+          console.log('vao upload')
           let songuyen: number = Math.trunc(uploadAmazonData.length / 1000);
           for (let i = 1; i <= songuyen; i++) {
             await generalQuery("insertData_Amazon_SuperFast", {
@@ -1546,7 +1548,7 @@ export const useYCSXLogic = () => {
                   setProgressValue(i * 2 * 1000);
                 }
               })
-              .catch(() => {});
+              .catch(() => { });
           }
           await generalQuery("insertData_Amazon_SuperFast", {
             AMZDATA: uploadAmazonData.filter(
@@ -1563,7 +1565,7 @@ export const useYCSXLogic = () => {
                 setProgressValue(uploadAmazonData.length * 2);
               }
             })
-            .catch(() => {});
+            .catch(() => { });
           setUploadExcelJSon([]);
           f_checkDuplicateAMZ();
           Swal.fire("Thông báo", "Upload dữ liệu Amazon thành công", "success");
