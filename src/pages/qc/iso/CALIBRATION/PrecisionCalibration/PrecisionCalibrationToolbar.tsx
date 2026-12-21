@@ -5,6 +5,7 @@ import {
   AiOutlinePlus,
   AiOutlineDownload,
   AiOutlineReload,
+  AiOutlineBell,
 } from "react-icons/ai";
 import { Equipment, UrgencyFilter } from "./calibrationTypes";
 
@@ -21,6 +22,8 @@ interface ToolbarProps {
   onOpenAddHist: () => void;
   onUnselectEq: () => void;
   onExportExcel: () => void;
+  notifyRecipientCount: number;
+  onOpenNotifyModal: () => void;
 }
 
 export const PrecisionCalibrationToolbar: React.FC<ToolbarProps> = ({
@@ -36,6 +39,8 @@ export const PrecisionCalibrationToolbar: React.FC<ToolbarProps> = ({
   onOpenAddHist,
   onUnselectEq,
   onExportExcel,
+  notifyRecipientCount,
+  onOpenNotifyModal,
 }) => {
   return (
     <div className="pc-toolbar">
@@ -155,6 +160,17 @@ export const PrecisionCalibrationToolbar: React.FC<ToolbarProps> = ({
           >
             <AiOutlineDownload />
             <span>Xuất Excel</span>
+          </button>
+
+          <button
+            type="button"
+            className="btn-action notify-btn"
+            onClick={onOpenNotifyModal}
+            title="Cấu hình nhân viên nhận cảnh báo Push Notification"
+          >
+            <AiOutlineBell />
+            <span>Cảnh báo Push</span>
+            <span className="notify-count-badge">{notifyRecipientCount}</span>
           </button>
 
           {selectedEquipment && (

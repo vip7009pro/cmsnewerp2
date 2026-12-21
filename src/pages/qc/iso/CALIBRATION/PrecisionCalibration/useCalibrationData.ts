@@ -108,6 +108,18 @@ export const useCalibrationData = () => {
     loadEquipment();
   }, [loadEquipment]);
 
+  // Tự động chọn thiết bị nếu mở từ deep-link Push Notification (?eqId=...).
+  useEffect(() => {
+    if (equipmentList.length === 0) return;
+    const eqIdParam = new URLSearchParams(window.location.search).get("eqId");
+    if (!eqIdParam) return;
+    const parsedId = Number(eqIdParam);
+    if (!Number.isFinite(parsedId)) return;
+    if (equipmentList.some((eq) => eq.EQ_ID === parsedId)) {
+      setSelectedEqId((prev) => (prev === null ? parsedId : prev));
+    }
+  }, [equipmentList]);
+
   useEffect(() => {
     if (selectedEqId !== null) {
       loadHistory(selectedEqId);

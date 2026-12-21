@@ -55,3 +55,62 @@ export interface ImagePreviewState {
   title: string;
   imageUrl: string;
 }
+
+export type CalibrationNotifyStage = "BEFORE_30D" | "LAST_DAY" | "OVERDUE_1D";
+
+export interface CalibrationNotifyRecipient {
+  ID?: number;
+  CTR_CD?: string;
+  EMPL_NO: string;
+  FULL_NAME: string;
+  SUBDEPTNAME: string;
+  MAINDEPTNAME: string;
+  SUBSCRIPTION_COUNT: number;
+  INS_DATE?: string;
+  INS_EMPL?: string;
+}
+
+export interface CalibrationNotifyEmployeeOption {
+  EMPL_NO: string;
+  FULL_NAME: string;
+  SUBDEPTNAME: string;
+  MAINDEPTNAME: string;
+  SUBSCRIPTION_COUNT: number;
+}
+
+export interface CalibrationNotifyLogItem {
+  LOG_ID: number;
+  EQ_ID: number;
+  EQ_NAME: string;
+  CONTROL_NO: string;
+  NEXT_CAL_DATE: string;
+  STAGE: CalibrationNotifyStage;
+  EMPL_NO: string;
+  FULL_NAME: string;
+  SENT_DATE: string;
+  SENT_AT: string;
+  TITLE: string;
+  BODY: string;
+  STATUS: "SENT" | "NO_SUBSCRIPTION" | "FAILED";
+  SUBSCRIPTION_COUNT: number;
+  ERROR_MSG?: string | null;
+}
+
+export interface CalibrationNotifyMeta {
+  runHour: number;
+  lastScanAt: string | null;
+  due30Count: number;
+  lastDayCount: number;
+  overdue1dCount: number;
+}
+
+export interface CalibrationScanSummary {
+  status: string;
+  ctrCds: string[];
+  matchedEquipments: number;
+  pendingDeliveries: number;
+  sent: number;
+  noSubscription: number;
+  failed: number;
+  skippedAlreadySent: number;
+}

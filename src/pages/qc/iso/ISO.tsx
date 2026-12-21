@@ -9,9 +9,13 @@ import CALIBRATION from "./CALIBRATION/CALIBRATION";
 import AUDIT_HISTORY from "./AUDIT/AUDIT_HISTORY";
 const ISO = () => {
   useEffect(() => {}, []);
+  const tabParam = new URLSearchParams(window.location.search).get("tab");
+  const isCMS = getCompany() === "CMS";
+  const defaultActiveTab =
+    tabParam === "calibration" ? (isCMS ? 3 : 1) : 0;
   return (
     <div className="iso">
-      <MyTabs defaultActiveTab={0}>
+      <MyTabs defaultActiveTab={defaultActiveTab}>
         {(getCompany() ==='CMS') && <MyTabs.Tab title="TEST">
           <div className="rnr">
             <RNR />

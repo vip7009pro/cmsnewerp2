@@ -1,6 +1,8 @@
 import React, { useMemo } from "react";
 import "./CALIBRATION.scss";
 import { useCalibrationData } from "./PrecisionCalibration/useCalibrationData";
+import { useCalibrationNotify } from "./PrecisionCalibration/useCalibrationNotify";
+import { CalibrationNotifyModal } from "./PrecisionCalibration/CalibrationNotifyModal";
 import { PrecisionCalibrationHeader } from "./PrecisionCalibration/PrecisionCalibrationHeader";
 import { PrecisionCalibrationKpi } from "./PrecisionCalibration/PrecisionCalibrationKpi";
 import { PrecisionCalibrationToolbar } from "./PrecisionCalibration/PrecisionCalibrationToolbar";
@@ -61,6 +63,24 @@ const CALIBRATION: React.FC = () => {
     handleExportExcel,
   } = useCalibrationData();
 
+  const {
+    openNotifyModal,
+    recipients,
+    notifyMeta,
+    employeeOptions,
+    notifyLogs,
+    isLoadingNotify,
+    isSavingNotify,
+    isScanningNow,
+    testingEmplNo,
+    handleOpenNotifyModal,
+    handleCloseNotifyModal,
+    handleSaveRecipients,
+    handleRunScanNow,
+    handleSendTestPush,
+    refreshNotifyLogs,
+  } = useCalibrationNotify();
+
   // Columns for Master Equipment table
   const eqColumns = useMemo(
     () =>
@@ -118,6 +138,8 @@ const CALIBRATION: React.FC = () => {
         onOpenAddHist={handleOpenAddHist}
         onUnselectEq={() => setSelectedEqId(null)}
         onExportExcel={handleExportExcel}
+        notifyRecipientCount={recipients.length}
+        onOpenNotifyModal={handleOpenNotifyModal}
       />
 
       {/* 4. Master-Detail AGGrid Tables */}
@@ -161,6 +183,23 @@ const CALIBRATION: React.FC = () => {
       <ImagePreviewModal
         imagePreview={imagePreview}
         onClose={closeImagePreview}
+      />
+
+      <CalibrationNotifyModal
+        open={openNotifyModal}
+        recipients={recipients}
+        meta={notifyMeta}
+        employeeOptions={employeeOptions}
+        logs={notifyLogs}
+        isLoading={isLoadingNotify}
+        isSaving={isSavingNotify}
+        isScanning={isScanningNow}
+        testingEmplNo={testingEmplNo}
+        onClose={handleCloseNotifyModal}
+        onSave={handleSaveRecipients}
+        onRunScanNow={handleRunScanNow}
+        onSendTestPush={handleSendTestPush}
+        onRefreshLogs={refreshNotifyLogs}
       />
     </div>
   );
