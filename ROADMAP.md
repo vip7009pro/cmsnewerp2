@@ -1,6 +1,9 @@
 # ROADMAP.md — Chuẩn bị & Hoàn tất chuyển giao mã nguồn ERP–MES
 
-> Cập nhật gần nhất: 2026-12-23
+> Cập nhật gần nhất: 2026-12-29
+
+## Cập nhật nghiệp vụ gần đây
+- [x] **(2026-12-29)** `QuotationManager.tsx`: Tự động phê duyệt (`pheduyetgia` theo `G_CODE`, `CUST_CD`, `MOQ`, `PRICE_DATE`, `FINAL: "Y"`, khớp backend) ngay sau mỗi sản phẩm up giá thành công trong hàm `uploadgia` và đồng bộ lại bảng giá dọc (`loadBangGia2`).
 
 ## Giai đoạn 1: Định giá & Bộ hồ sơ thương mại (Hoàn thành)
 - [x] Kiểm kê quy mô mã nguồn, số lượng API commands, phân hệ và nợ kỹ thuật.

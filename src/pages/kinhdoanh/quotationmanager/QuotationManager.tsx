@@ -12,7 +12,7 @@ import Swal from "sweetalert2";
 import "./QuotationManager.scss";
 import PivotGridDataSource from "devextreme/ui/pivot_grid/data_source";
 import { MdOutlinePivotTableChart } from "react-icons/md";
-import { SaveExcel, checkBP} from "../../../api/GlobalFunction";
+import { SaveExcel, checkBP } from "../../../api/GlobalFunction";
 import { generalQuery, getAuditMode, getCompany, getSever } from "../../../api/Api";
 import PivotTable from "../../../components/PivotChart/PivotChart";
 import { RootState } from "../../../redux/store";
@@ -30,17 +30,17 @@ import { useForm } from "react-hook-form";
 import { BANGGIA_DATA, BANGGIA_DATA2, CodeListDataUpGia, CustomerListData } from "../interfaces/kdInterface";
 import { f_getcustomerlist } from "../utils/kdUtils";
 const QuotationManager = () => {
-  const {register,handleSubmit,watch, formState:{errors}} = useForm( {
-    defaultValues:{
-      fromdate:moment().format("YYYY-MM-DD"),
-      todate:moment().format("YYYY-MM-DD"),
-      codeKD:"",
-      codeCMS:"",
-      m_name:"",
-      cust_name:"",
-      alltime:true,
+  const { register, handleSubmit, watch, formState: { errors } } = useForm({
+    defaultValues: {
+      fromdate: moment().format("YYYY-MM-DD"),
+      todate: moment().format("YYYY-MM-DD"),
+      codeKD: "",
+      codeCMS: "",
+      m_name: "",
+      cust_name: "",
+      alltime: true,
     }
-  }) 
+  })
   const userData: UserData | undefined = useSelector(
     (state: RootState) => state.totalSlice.userData,
   );
@@ -75,13 +75,13 @@ const QuotationManager = () => {
     },
   ]);
   const getcustomerlist = async () => {
-    setCustomerList(await f_getcustomerlist())   
+    setCustomerList(await f_getcustomerlist())
   };
 
   const [moq, setMOQ] = useState(1);
   const [newprice, setNewPrice] = useState("");
   const [newbep, setNewBep] = useState("");
-  const [newpricedate, setNewPriceDate] = useState( moment.utc().format("YYYY-MM-DD"), );
+  const [newpricedate, setNewPriceDate] = useState(moment.utc().format("YYYY-MM-DD"),);
   const [banggia, setBangGia] = useState<BANGGIA_DATA[]>([]);
   const [banggia2, setBangGia2] = useState<BANGGIA_DATA2[]>([]);
   const [showhidePivotTable, setShowHidePivotTable] = useState(false);
@@ -125,22 +125,39 @@ const QuotationManager = () => {
     if (uploadExcelJson.length > 0) {
       let err_code: string = "";
       for (let i = 0; i < uploadExcelJson.length; i++) {
-        await generalQuery("upgiasp", uploadExcelJson[i])
-          .then((response) => {
-            //console.log(response.data.data);
-            if (response.data.tk_status !== "NG") {
-            } else {
-              err_code += `Lỗi : ${response.data.message} |`;
-              //Swal.fire("Thông báo", " Có lỗi : " + response.data.message, "error");
+        try {
+          const priceDate = uploadExcelJson[i].PRICE_DATE
+            ? moment.utc(uploadExcelJson[i].PRICE_DATE).format("YYYY-MM-DD")
+            : moment.utc().format("YYYY-MM-DD");
+          const uploadPayload = {
+            ...uploadExcelJson[i],
+            PRICE_DATE: priceDate,
+            REMARK: uploadExcelJson[i].REMARK ?? "",
+          };
+          const response = await generalQuery("upgiasp", uploadPayload);
+          if (response.data.tk_status !== "NG") {
+            const approveResponse = await generalQuery("pheduyetgia", {
+              G_CODE: uploadPayload.G_CODE,
+              CUST_CD: uploadPayload.CUST_CD,
+              MOQ: uploadPayload.MOQ,
+              PRICE_DATE: priceDate,
+              FINAL: "Y",
+            });
+            if (approveResponse.data.tk_status === "NG") {
+              err_code += `Lỗi phê duyệt : ${approveResponse.data.message} |`;
             }
-          })
-          .catch((error) => {
-            console.log(error);
-            Swal.fire("Thông báo", " Có lỗi : " + error, "error");
-          });
+          } else {
+            err_code += `Lỗi : ${response.data.message} |`;
+          }
+        } catch (error) {
+          console.log(error);
+          err_code += `Lỗi : ${error} |`;
+          Swal.fire("Thông báo", " Có lỗi : " + error, "error");
+        }
       }
       if (err_code === "") {
-        Swal.fire("Thông báo", "Up giá thành công", "success");
+        Swal.fire("Thông báo", "Up giá và phê duyệt thành công", "success");
+        checkBP(userData, ["KD"], ["ALL"], ["ALL"], loadBangGia2);
       } else {
         Swal.fire("Thông báo", " Có lỗi : " + err_code, "error");
       }
@@ -179,7 +196,7 @@ const QuotationManager = () => {
         Swal.fire("Thông báo", " Có lỗi : " + error, "error");
       });
   };
-  const dongboGiaPO = async() => {
+  const dongboGiaPO = async () => {
     await generalQuery("dongbogiasptupo", {})
       .then((response) => {
         //console.log(response.data.data);
@@ -884,7 +901,7 @@ const QuotationManager = () => {
         width: 300,
       },
     },
-  ],[]);
+  ], []);
   const fields_banggia2: any = useMemo(() => [
     {
       caption: "CUST_NAME_KD",
@@ -1096,7 +1113,7 @@ const QuotationManager = () => {
         width: 300,
       },
     },
-  ],[]);
+  ], []);
   const [selectedDataSource, setSelectedDataSource] =
     useState<PivotGridDataSource>(
       new PivotGridDataSource({
@@ -1104,148 +1121,156 @@ const QuotationManager = () => {
         store: banggia,
       }),
     );
-  const column_giangang= useMemo(()=>[
-  { field: "CUST_NAME_KD", headerName: "CUST_NAME_KD", width: 90 },
-  { field: "G_CODE", headerName: "G_CODE", width: 90 },
-  { field: "G_NAME", headerName: "G_NAME", width: 90 },
-  { field: "G_NAME_KD", headerName: "G_NAME_KD", width: 90 },
-  { field: "PROD_MAIN_MATERIAL", headerName: "PROD_MAIN_MATERIAL", width: 90 },
-  { field: "MOQ", headerName: "MOQ", width: 90 },
-  { field: "PRICE1", headerName: "PRICE1", width: 90 },
-  { field: "PRICE2", headerName: "PRICE2", width: 90 },
-  { field: "PRICE3", headerName: "PRICE3", width: 90 },
-  { field: "PRICE4", headerName: "PRICE4", width: 90 },
-  { field: "PRICE5", headerName: "PRICE5", width: 90 },
-  { field: "PRICE6", headerName: "PRICE6", width: 90 },
-  { field: "PRICE7", headerName: "PRICE7", width: 90 },
-  { field: "PRICE8", headerName: "PRICE8", width: 90 },
-  { field: "PRICE9", headerName: "PRICE9", width: 90 },
-  { field: "PRICE10", headerName: "PRICE10", width: 90 },
-  { field: "PRICE11", headerName: "PRICE11", width: 90 },
-  { field: "PRICE12", headerName: "PRICE12", width: 90 },
-  { field: "PRICE13", headerName: "PRICE13", width: 90 },
-  { field: "PRICE14", headerName: "PRICE14", width: 90 },
-  { field: "PRICE15", headerName: "PRICE15", width: 90 },
-  { field: "PRICE16", headerName: "PRICE16", width: 90 },
-  { field: "PRICE17", headerName: "PRICE17", width: 90 },
-  { field: "PRICE18", headerName: "PRICE18", width: 90 },
-  { field: "PRICE19", headerName: "PRICE19", width: 90 },
-  { field: "PRICE20", headerName: "PRICE20", width: 90 },
-  { field: "PRICE_DATE1", headerName: "PRICE_DATE1", width: 90 },
-  { field: "PRICE_DATE2", headerName: "PRICE_DATE2", width: 90 },
-  { field: "PRICE_DATE3", headerName: "PRICE_DATE3", width: 90 },
-  { field: "PRICE_DATE4", headerName: "PRICE_DATE4", width: 90 },
-  { field: "PRICE_DATE5", headerName: "PRICE_DATE5", width: 90 },
-  { field: "PRICE_DATE6", headerName: "PRICE_DATE6", width: 90 },
-  { field: "PRICE_DATE7", headerName: "PRICE_DATE7", width: 90 },
-  { field: "PRICE_DATE8", headerName: "PRICE_DATE8", width: 90 },
-  { field: "PRICE_DATE9", headerName: "PRICE_DATE9", width: 90 },
-  { field: "PRICE_DATE10", headerName: "PRICE_DATE10", width: 90 },
-  { field: "PRICE_DATE11", headerName: "PRICE_DATE11", width: 90 },
-  { field: "PRICE_DATE12", headerName: "PRICE_DATE12", width: 90 },
-  { field: "PRICE_DATE13", headerName: "PRICE_DATE13", width: 90 },
-  { field: "PRICE_DATE14", headerName: "PRICE_DATE14", width: 90 },
-  { field: "PRICE_DATE15", headerName: "PRICE_DATE15", width: 90 },
-  { field: "PRICE_DATE16", headerName: "PRICE_DATE16", width: 90 },
-  { field: "PRICE_DATE17", headerName: "PRICE_DATE17", width: 90 },
-  { field: "PRICE_DATE18", headerName: "PRICE_DATE18", width: 90 },
-  { field: "PRICE_DATE19", headerName: "PRICE_DATE19", width: 90 },
-  { field: "PRICE_DATE20", headerName: "PRICE_DATE20", width: 90 } 
-  ],[]);
-  const column_gia_doc = useMemo(()=>[
-  { field: "PROD_ID", headerName: "PROD_ID", width: 100, headerCheckboxSelection: true, checkboxSelection: true  },
-  { field: "CUST_NAME_KD", headerName: "CUST_NAME_KD", width: 90 },  
-  { field: "CUST_CD", headerName: "CUST_CD", width: 50 },
-  { field: "G_CODE", headerName: "G_CODE", width: 60 },
-  { field: "G_NAME_KD", headerName: "G_NAME_KD", width: 90 },
-  { field: "G_NAME", headerName: "G_NAME", width: 90 },
-  { field: "PROD_MAIN_MATERIAL", headerName: "MATERIAL", width: 70 },
-  { field: "DESCR", headerName: "DESCR", width: 120 },
-  { field: "PRICE_DATE", headerName: "PRICE_DATE", width: 70 },
-  { field: "MOQ", headerName: "MOQ", width: 60 },
-  { field: "PROD_PRICE", headerName: "PROD_PRICE", width: 70, cellRenderer:(e: any) => {
-    return (
-      <span style={{ color: "blue", fontWeight: "normal" }}>
-        {e.data.PROD_PRICE?.toFixed(6).toLocaleString("en-US", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 6,
-        })}
-      </span>
-    );
-  } },
-  { field: "BEP", headerName: "BEP", width: 60, cellRenderer:(e: any) => {
-    return (
-      <span style={{ color: "blue", fontWeight: "normal" }}>
-        {e.data.BEP?.toFixed(6).toLocaleString("en-US", {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 6,
-        })}
-      </span>
-    );
-  }  },  
-  { field: "FINAL", headerName: "APPROVAL", width: 90, cellRenderer:(e: any) => {
-    if (e.data.FINAL === "Y") {
-      return (
-        <div
-          style={{
-            color: "white",
-            backgroundColor: "#13DC0C",
-            width: "80px",
-            textAlign: "center",
-          }}
-        >
-          Y
-        </div>
-      );
-    } else {
-      return (
-        <div
-          style={{
-            color: "white",
-            backgroundColor: "red",
-            width: "80px",
-            textAlign: "center",
-          }}
-        >
-          Not Approved
-        </div>
-      );
-    }
-  }  },
-  { field: "DUPLICATE", headerName: "DUPLICATE", width: 90,cellRenderer:(e: any) => {
-    if (e.data.DUPLICATE ===1) {
-      return (
-        <div
-          style={{
-            color: "white",
-            backgroundColor: "#13DC0C",
-            width: "80px",
-            textAlign: "center",
-          }}
-        >
-          OK
-        </div>
-      );
-    } else {
-      return (
-        <div
-          style={{
-            color: "white",
-            backgroundColor: "red",
-            width: "80px",
-            textAlign: "center",
-          }}
-        >
-          NG
-        </div>
-      );
-    }
-  } },
-  { field: "INS_DATE", headerName: "INS_DATE", width: 95 },
-  { field: "INS_EMPL", headerName: "INS_EMPL", width: 60 },
-  { field: "UPD_DATE", headerName: "UPD_DATE", width: 95 },
-  { field: "UPD_EMPL", headerName: "UPD_EMPL", width: 60 },
-  ],[]);
+  const column_giangang = useMemo(() => [
+    { field: "CUST_NAME_KD", headerName: "CUST_NAME_KD", width: 90 },
+    { field: "G_CODE", headerName: "G_CODE", width: 90 },
+    { field: "G_NAME", headerName: "G_NAME", width: 90 },
+    { field: "G_NAME_KD", headerName: "G_NAME_KD", width: 90 },
+    { field: "PROD_MAIN_MATERIAL", headerName: "PROD_MAIN_MATERIAL", width: 90 },
+    { field: "MOQ", headerName: "MOQ", width: 90 },
+    { field: "PRICE1", headerName: "PRICE1", width: 90 },
+    { field: "PRICE2", headerName: "PRICE2", width: 90 },
+    { field: "PRICE3", headerName: "PRICE3", width: 90 },
+    { field: "PRICE4", headerName: "PRICE4", width: 90 },
+    { field: "PRICE5", headerName: "PRICE5", width: 90 },
+    { field: "PRICE6", headerName: "PRICE6", width: 90 },
+    { field: "PRICE7", headerName: "PRICE7", width: 90 },
+    { field: "PRICE8", headerName: "PRICE8", width: 90 },
+    { field: "PRICE9", headerName: "PRICE9", width: 90 },
+    { field: "PRICE10", headerName: "PRICE10", width: 90 },
+    { field: "PRICE11", headerName: "PRICE11", width: 90 },
+    { field: "PRICE12", headerName: "PRICE12", width: 90 },
+    { field: "PRICE13", headerName: "PRICE13", width: 90 },
+    { field: "PRICE14", headerName: "PRICE14", width: 90 },
+    { field: "PRICE15", headerName: "PRICE15", width: 90 },
+    { field: "PRICE16", headerName: "PRICE16", width: 90 },
+    { field: "PRICE17", headerName: "PRICE17", width: 90 },
+    { field: "PRICE18", headerName: "PRICE18", width: 90 },
+    { field: "PRICE19", headerName: "PRICE19", width: 90 },
+    { field: "PRICE20", headerName: "PRICE20", width: 90 },
+    { field: "PRICE_DATE1", headerName: "PRICE_DATE1", width: 90 },
+    { field: "PRICE_DATE2", headerName: "PRICE_DATE2", width: 90 },
+    { field: "PRICE_DATE3", headerName: "PRICE_DATE3", width: 90 },
+    { field: "PRICE_DATE4", headerName: "PRICE_DATE4", width: 90 },
+    { field: "PRICE_DATE5", headerName: "PRICE_DATE5", width: 90 },
+    { field: "PRICE_DATE6", headerName: "PRICE_DATE6", width: 90 },
+    { field: "PRICE_DATE7", headerName: "PRICE_DATE7", width: 90 },
+    { field: "PRICE_DATE8", headerName: "PRICE_DATE8", width: 90 },
+    { field: "PRICE_DATE9", headerName: "PRICE_DATE9", width: 90 },
+    { field: "PRICE_DATE10", headerName: "PRICE_DATE10", width: 90 },
+    { field: "PRICE_DATE11", headerName: "PRICE_DATE11", width: 90 },
+    { field: "PRICE_DATE12", headerName: "PRICE_DATE12", width: 90 },
+    { field: "PRICE_DATE13", headerName: "PRICE_DATE13", width: 90 },
+    { field: "PRICE_DATE14", headerName: "PRICE_DATE14", width: 90 },
+    { field: "PRICE_DATE15", headerName: "PRICE_DATE15", width: 90 },
+    { field: "PRICE_DATE16", headerName: "PRICE_DATE16", width: 90 },
+    { field: "PRICE_DATE17", headerName: "PRICE_DATE17", width: 90 },
+    { field: "PRICE_DATE18", headerName: "PRICE_DATE18", width: 90 },
+    { field: "PRICE_DATE19", headerName: "PRICE_DATE19", width: 90 },
+    { field: "PRICE_DATE20", headerName: "PRICE_DATE20", width: 90 }
+  ], []);
+  const column_gia_doc = useMemo(() => [
+    { field: "PROD_ID", headerName: "PROD_ID", width: 100, headerCheckboxSelection: true, checkboxSelection: true },
+    { field: "CUST_NAME_KD", headerName: "CUST_NAME_KD", width: 90 },
+    { field: "CUST_CD", headerName: "CUST_CD", width: 50 },
+    { field: "G_CODE", headerName: "G_CODE", width: 60 },
+    { field: "G_NAME_KD", headerName: "G_NAME_KD", width: 90 },
+    { field: "G_NAME", headerName: "G_NAME", width: 90 },
+    { field: "PROD_MAIN_MATERIAL", headerName: "MATERIAL", width: 70 },
+    { field: "DESCR", headerName: "DESCR", width: 120 },
+    { field: "PRICE_DATE", headerName: "PRICE_DATE", width: 70 },
+    { field: "MOQ", headerName: "MOQ", width: 60 },
+    {
+      field: "PROD_PRICE", headerName: "PROD_PRICE", width: 70, cellRenderer: (e: any) => {
+        return (
+          <span style={{ color: "blue", fontWeight: "normal" }}>
+            {e.data.PROD_PRICE?.toFixed(6).toLocaleString("en-US", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 6,
+            })}
+          </span>
+        );
+      }
+    },
+    {
+      field: "BEP", headerName: "BEP", width: 60, cellRenderer: (e: any) => {
+        return (
+          <span style={{ color: "blue", fontWeight: "normal" }}>
+            {e.data.BEP?.toFixed(6).toLocaleString("en-US", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 6,
+            })}
+          </span>
+        );
+      }
+    },
+    {
+      field: "FINAL", headerName: "APPROVAL", width: 90, cellRenderer: (e: any) => {
+        if (e.data.FINAL === "Y") {
+          return (
+            <div
+              style={{
+                color: "white",
+                backgroundColor: "#13DC0C",
+                width: "80px",
+                textAlign: "center",
+              }}
+            >
+              Y
+            </div>
+          );
+        } else {
+          return (
+            <div
+              style={{
+                color: "white",
+                backgroundColor: "red",
+                width: "80px",
+                textAlign: "center",
+              }}
+            >
+              Not Approved
+            </div>
+          );
+        }
+      }
+    },
+    {
+      field: "DUPLICATE", headerName: "DUPLICATE", width: 90, cellRenderer: (e: any) => {
+        if (e.data.DUPLICATE === 1) {
+          return (
+            <div
+              style={{
+                color: "white",
+                backgroundColor: "#13DC0C",
+                width: "80px",
+                textAlign: "center",
+              }}
+            >
+              OK
+            </div>
+          );
+        } else {
+          return (
+            <div
+              style={{
+                color: "white",
+                backgroundColor: "red",
+                width: "80px",
+                textAlign: "center",
+              }}
+            >
+              NG
+            </div>
+          );
+        }
+      }
+    },
+    { field: "INS_DATE", headerName: "INS_DATE", width: 95 },
+    { field: "INS_EMPL", headerName: "INS_EMPL", width: 60 },
+    { field: "UPD_DATE", headerName: "UPD_DATE", width: 95 },
+    { field: "UPD_EMPL", headerName: "UPD_EMPL", width: 60 },
+  ], []);
   const [columns, setColumns] = useState<Array<any>>(column_gia_doc);
   const handleSelectionChange = useCallback((params: any) => {
     console.log('Vào onSelectionChange');
@@ -1253,66 +1278,66 @@ const QuotationManager = () => {
     selectedBangGiaDocRow.current = params.api.getSelectedRows();
   }, []);
   const priceTableDataAG = useMemo(() =>
-    <AGTable      
+    <AGTable
       showFilter={true}
       toolbar={
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <IconButton
-                  className="buttonIcon"
-                  onClick={() => {
-                    showhidesearchdiv.current = !showhidesearchdiv.current;
-                    setSH(!showhidesearchdiv.current);
-                  }}
-                >
-                  <TbLogout color="green" size={15} />
-                  Show/Hide
-                </IconButton>
-                <IconButton
-                  className="buttonIcon"
-                  onClick={() => {
-                    SaveExcel(banggia2, "PriceTable");
-                  }}
-                >
-                  <AiFillFileExcel color="green" size={15} />
-                  SAVE
-                </IconButton>
-                <IconButton
-                  className="buttonIcon"
-                  onClick={() => {
-                    setShowHidePivotTable(!showhidePivotTable);
-                  }}
-                >
-                  <MdOutlinePivotTableChart color="#ff33bb" size={15} />
-                  Pivot
-                </IconButton>
-                <IconButton
-                  className="buttonIcon"
-                  onClick={() => {
-                    /* checkBP(
-                    userData?.EMPL_NO,
-                    userData?.MAINDEPTNAME,
-                    ["KD"],
-                    loadBangGia2
-                  ); */
-                    checkBP(userData, ["KD"], ["ALL"], ["ALL"], loadBangGia2);
-                    loadCodeList();
-                    getcustomerlist();
-                    setShowHideUpPrice(true);
-                  }}
-                >
-                  <BiCloudUpload color="#070EFA" size={15} />
-                  Up Giá
-                </IconButton>
-                <IconButton
-                  className="buttonIcon"
-                  onClick={() => {
-                    setShowHideQuotationForm(true);
-                  }}
-                >
-                  <AiOutlinePrinter color="#F900C8" size={15} />
-                  In báo giá
-                </IconButton>
-         
+            className="buttonIcon"
+            onClick={() => {
+              showhidesearchdiv.current = !showhidesearchdiv.current;
+              setSH(!showhidesearchdiv.current);
+            }}
+          >
+            <TbLogout color="green" size={15} />
+            Show/Hide
+          </IconButton>
+          <IconButton
+            className="buttonIcon"
+            onClick={() => {
+              SaveExcel(banggia2, "PriceTable");
+            }}
+          >
+            <AiFillFileExcel color="green" size={15} />
+            SAVE
+          </IconButton>
+          <IconButton
+            className="buttonIcon"
+            onClick={() => {
+              setShowHidePivotTable(!showhidePivotTable);
+            }}
+          >
+            <MdOutlinePivotTableChart color="#ff33bb" size={15} />
+            Pivot
+          </IconButton>
+          <IconButton
+            className="buttonIcon"
+            onClick={() => {
+              /* checkBP(
+              userData?.EMPL_NO,
+              userData?.MAINDEPTNAME,
+              ["KD"],
+              loadBangGia2
+            ); */
+              checkBP(userData, ["KD"], ["ALL"], ["ALL"], loadBangGia2);
+              loadCodeList();
+              getcustomerlist();
+              setShowHideUpPrice(true);
+            }}
+          >
+            <BiCloudUpload color="#070EFA" size={15} />
+            Up Giá
+          </IconButton>
+          <IconButton
+            className="buttonIcon"
+            onClick={() => {
+              setShowHideQuotationForm(true);
+            }}
+          >
+            <AiOutlinePrinter color="#F900C8" size={15} />
+            In báo giá
+          </IconButton>
+
         </div>
       }
       columns={columns}
@@ -1325,8 +1350,8 @@ const QuotationManager = () => {
         //console.log(e.data) 
       }} onSelectionChange={handleSelectionChange}
     />
-    , [rows, columns]);  
-  const columns_uploadexcel = useMemo(()=>[
+    , [rows, columns]);
+  const columns_uploadexcel = useMemo(() => [
     { field: "PROD_ID", headerName: "PROD_ID", width: 50 },
     { field: "CUST_NAME_KD", headerName: "CUST_NAME_KD", width: 100 },
     { field: "CUST_CD", headerName: "CUST_CD", width: 60 },
@@ -1335,71 +1360,81 @@ const QuotationManager = () => {
     { field: "G_NAME", headerName: "G_NAME", width: 120 },
     { field: "PROD_MAIN_MATERIAL", headerName: "MATERIAL", width: 90 },
     { field: "MOQ", headerName: "MOQ", width: 90 },
-    { field: "PROD_PRICE", headerName: "PROD_PRICE", width: 90, cellRenderer:(e: any) => {
-      return (
-        <span style={{ color: "blue", fontWeight: "normal" }}>
-          {e.data.PROD_PRICE?.toFixed(6).toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 6,
-          })}
-        </span>
-      );
-    } },
-    { field: "BEP", headerName: "BEP", width: 90, cellRenderer: (e: any) => {
-      return (
-        <span style={{ color: "blue", fontWeight: "normal" }}>
-          {e.data.BEP?.toFixed(6).toLocaleString("en-US", {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 6,
-          })}
-        </span>
-      );
-    } },
-    { field: "PRICE_DATE", headerName: "PRICE_DATE", width: 90, cellRenderer: (e: any) => {
-      return (
-        <span style={{ color: "black", fontWeight: "normal" }}>
-          {moment.utc(e.data.PRICE_DATE).format("YYYY-MM-DD")}
-        </span>
-      );
-    } },
-    { field: "CHECKSTATUS", headerName: "CHECKSTATUS", width: 90, cellRenderer: (e: any) => {
-      return (
-        <span
-          style={{
-            backgroundColor:
-              e.data.CHECKSTATUS === "READY" ? "green" : "red",
-            color: "white",
-            padding: "5px",
-          }}
-        >
-          {e.data.CHECKSTATUS}
-        </span>
-      );
-    } },
-    { field: "EDIT", headerName: "EDIT", width: 90, cellRenderer:(e: any) => {
-      return (
-        <button
-          style={{
-            color: "white",
-            backgroundColor: "red",
-            width: "80px",
-            textAlign: "center",
-          }}
-          onClick={() => {
-            setUploadExcelJSon(uploadExcelJson.filter((item) => item.PROD_ID !== e.data.PROD_ID));
-          }}
-        >
-          Delete
-        </button>
-      );
-    }},
-  ],[uploadExcelJson]);
+    {
+      field: "PROD_PRICE", headerName: "PROD_PRICE", width: 90, cellRenderer: (e: any) => {
+        return (
+          <span style={{ color: "blue", fontWeight: "normal" }}>
+            {e.data.PROD_PRICE?.toFixed(6).toLocaleString("en-US", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 6,
+            })}
+          </span>
+        );
+      }
+    },
+    {
+      field: "BEP", headerName: "BEP", width: 90, cellRenderer: (e: any) => {
+        return (
+          <span style={{ color: "blue", fontWeight: "normal" }}>
+            {e.data.BEP?.toFixed(6).toLocaleString("en-US", {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 6,
+            })}
+          </span>
+        );
+      }
+    },
+    {
+      field: "PRICE_DATE", headerName: "PRICE_DATE", width: 90, cellRenderer: (e: any) => {
+        return (
+          <span style={{ color: "black", fontWeight: "normal" }}>
+            {moment.utc(e.data.PRICE_DATE).format("YYYY-MM-DD")}
+          </span>
+        );
+      }
+    },
+    {
+      field: "CHECKSTATUS", headerName: "CHECKSTATUS", width: 90, cellRenderer: (e: any) => {
+        return (
+          <span
+            style={{
+              backgroundColor:
+                e.data.CHECKSTATUS === "READY" ? "green" : "red",
+              color: "white",
+              padding: "5px",
+            }}
+          >
+            {e.data.CHECKSTATUS}
+          </span>
+        );
+      }
+    },
+    {
+      field: "EDIT", headerName: "EDIT", width: 90, cellRenderer: (e: any) => {
+        return (
+          <button
+            style={{
+              color: "white",
+              backgroundColor: "red",
+              width: "80px",
+              textAlign: "center",
+            }}
+            onClick={() => {
+              setUploadExcelJSon(uploadExcelJson.filter((item) => item.PROD_ID !== e.data.PROD_ID));
+            }}
+          >
+            Delete
+          </button>
+        );
+      }
+    },
+  ], [uploadExcelJson]);
   const uploadPriceTableDataAG = useMemo(() =>
-    <AGTable      
+    <AGTable
       showFilter={true}
       toolbar={
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>          
-         
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+
         </div>
       }
       columns={columns_uploadexcel}
@@ -1475,8 +1510,8 @@ const QuotationManager = () => {
       reader.readAsArrayBuffer(e.target.files[0]);
     }
   };
-  const loadBangGia = useCallback(async() => {
-   await generalQuery("loadbanggia", {
+  const loadBangGia = useCallback(async () => {
+    await generalQuery("loadbanggia", {
       ALLTIME: watch("alltime"),
       FROM_DATE: watch("fromdate"),
       TO_DATE: watch("todate"),
@@ -1492,8 +1527,8 @@ const QuotationManager = () => {
             (element: BANGGIA_DATA, index: number) => {
               return {
                 ...element,
-                G_NAME: getAuditMode() == 0? element?.G_NAME : element?.G_NAME?.search('CNDB') ==-1 ? element?.G_NAME : 'TEM_NOI_BO',
-G_NAME_KD: getAuditMode() == 0? element?.G_NAME_KD : element?.G_NAME?.search('CNDB') ==-1 ? element?.G_NAME_KD : 'TEM_NOI_BO',
+                G_NAME: getAuditMode() == 0 ? element?.G_NAME : element?.G_NAME?.search('CNDB') == -1 ? element?.G_NAME : 'TEM_NOI_BO',
+                G_NAME_KD: getAuditMode() == 0 ? element?.G_NAME_KD : element?.G_NAME?.search('CNDB') == -1 ? element?.G_NAME_KD : 'TEM_NOI_BO',
                 PRICE_DATE1:
                   element.PRICE_DATE1 !== null
                     ? moment.utc(element.PRICE_DATE1).format("YYYY-MM-DD")
@@ -1587,7 +1622,7 @@ G_NAME_KD: getAuditMode() == 0? element?.G_NAME_KD : element?.G_NAME?.search('CN
               store: loaded_data,
             }),
           );
-          
+
         } else {
           Swal.fire("Thông báo", " Có lỗi : " + response.data.message, "error");
         }
@@ -1597,8 +1632,8 @@ G_NAME_KD: getAuditMode() == 0? element?.G_NAME_KD : element?.G_NAME?.search('CN
         Swal.fire("Thông báo", " Có lỗi : " + error, "error");
       });
     selectedBangGiaDocRow.current = [];
-  },[]);
-  const loadBangGia2 = useCallback(async() => {
+  }, []);
+  const loadBangGia2 = useCallback(async () => {
     await generalQuery("loadbanggia2", {
       ALLTIME: watch("alltime"),
       FROM_DATE: watch("fromdate"),
@@ -1615,8 +1650,8 @@ G_NAME_KD: getAuditMode() == 0? element?.G_NAME_KD : element?.G_NAME?.search('CN
             (element: BANGGIA_DATA2, index: number) => {
               return {
                 ...element,
-                G_NAME: getAuditMode() == 0? element.G_NAME : element?.G_NAME?.search('CNDB') ==-1 ? element.G_NAME : 'TEM_NOI_BO',
-G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element?.G_NAME_KD?.search('CNDB') ==-1 ? element.G_NAME_KD : 'TEM_NOI_BO',
+                G_NAME: getAuditMode() == 0 ? element.G_NAME : element?.G_NAME?.search('CNDB') == -1 ? element.G_NAME : 'TEM_NOI_BO',
+                G_NAME_KD: getAuditMode() == 0 ? element.G_NAME_KD : element?.G_NAME_KD?.search('CNDB') == -1 ? element.G_NAME_KD : 'TEM_NOI_BO',
                 PRICE_DATE:
                   element.PRICE_DATE !== null
                     ? moment.utc(element.PRICE_DATE).format("YYYY-MM-DD")
@@ -1636,7 +1671,7 @@ G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element?.G_NAME_KD?.search('
               store: loaded_data,
             }),
           );
-          
+
         } else {
           Swal.fire("Thông báo", " Có lỗi : " + response.data.message, "error");
         }
@@ -1645,7 +1680,7 @@ G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element?.G_NAME_KD?.search('
         console.log(error);
         Swal.fire("Thông báo", " Có lỗi : " + error, "error");
       });
-  },[]);
+  }, []);
   const confirmUpdateGiaHangLoat = useCallback(() => {
     Swal.fire({
       title: "Chắc chắn muốn update giá hàng loạt ?",
@@ -1661,7 +1696,7 @@ G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element?.G_NAME_KD?.search('
         updategia();
       }
     });
-  },[]);
+  }, []);
   const confirmDeleteGiaHangLoat = () => {
     Swal.fire({
       title: "Chắc chắn muốn xóa giá hàng loạt ?",
@@ -1702,14 +1737,14 @@ G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element?.G_NAME_KD?.search('
       if (err_code === "") {
         Swal.fire("Thông báo", "Cập nhật thông tin giá thành công", "success");
         checkBP(userData, ["KD"], ["ALL"], ["ALL"], loadBangGia2);
-        
+
       } else {
         Swal.fire("Thông báo", " Có lỗi : " + err_code, "error");
       }
     } else {
       Swal.fire("Thông báo", "Chọn ít nhất 1 dòng để update (Bảng giá dọc)", "error");
     }
-  },[selectedBangGiaDocRow.current,banggia, banggia2]);
+  }, [selectedBangGiaDocRow.current, banggia, banggia2]);
   const deletegia = useCallback(async () => {
     if (selectedBangGiaDocRow.current.length > 0) {
       let err_code: string = "";
@@ -1739,8 +1774,8 @@ G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element?.G_NAME_KD?.search('
     } else {
       Swal.fire("Thông báo", "Chọn ít nhất 1 dòng để xóa(Bảng giá dọc)", "error");
     }
-  },[selectedBangGiaDocRow.current]);
-  const loadBangGiaMoiNhat = useCallback(async() => {
+  }, [selectedBangGiaDocRow.current]);
+  const loadBangGiaMoiNhat = useCallback(async () => {
     await generalQuery("loadbanggiamoinhat", {
       ALLTIME: watch("alltime"),
       FROM_DATE: watch("fromdate"),
@@ -1757,13 +1792,13 @@ G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element?.G_NAME_KD?.search('
             (element: BANGGIA_DATA2, index: number) => {
               return {
                 ...element,
-                G_NAME: getAuditMode() == 0? element.G_NAME : element.G_NAME?.search('CNDB') ==-1 ? element.G_NAME : 'TEM_NOI_BO',
-G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element.G_NAME_KD?.search('CNDB') ==-1 ? element.G_NAME_KD : 'TEM_NOI_BO',
+                G_NAME: getAuditMode() == 0 ? element.G_NAME : element.G_NAME?.search('CNDB') == -1 ? element.G_NAME : 'TEM_NOI_BO',
+                G_NAME_KD: getAuditMode() == 0 ? element.G_NAME_KD : element.G_NAME_KD?.search('CNDB') == -1 ? element.G_NAME_KD : 'TEM_NOI_BO',
                 PRICE_DATE:
                   element.PRICE_DATE !== null
                     ? moment.utc(element.PRICE_DATE).format("YYYY-MM-DD")
                     : "",
-                    INS_DATE: moment.utc(element.INS_DATE).format("YYYY-MM-DD HH:mm:ss"),
+                INS_DATE: moment.utc(element.INS_DATE).format("YYYY-MM-DD HH:mm:ss"),
                 UPD_DATE: moment.utc(element.UPD_DATE).format("YYYY-MM-DD HH:mm:ss"),
                 id: index,
               };
@@ -1778,7 +1813,7 @@ G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element.G_NAME_KD?.search('C
               store: loaded_data,
             }),
           );
-          
+
         } else {
           Swal.fire("Thông báo", " Có lỗi : " + response.data.message, "error");
         }
@@ -1787,7 +1822,7 @@ G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element.G_NAME_KD?.search('C
         console.log(error);
         Swal.fire("Thông báo", " Có lỗi : " + error, "error");
       });
-  },[]);
+  }, []);
   const quotationprintref = useRef(null);
   const handlePrint = useReactToPrint({
     content: () => quotationprintref.current,
@@ -1796,7 +1831,7 @@ G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element.G_NAME_KD?.search('C
   useEffect(() => {
     //loadBangGia();
     getcustomerlist();
-    if (getCompany() === 'CMS' && getSever() !=='http://222.252.1.63:3007' && (getSever() !=='http://222.252.1.214:3007' || getSever() !== 'https://erp.printvietnam.com.vn:3007')) {
+    if (getCompany() === 'CMS' && getSever() !== 'http://222.252.1.63:3007' && (getSever() !== 'http://222.252.1.214:3007' || getSever() !== 'https://erp.printvietnam.com.vn:3007')) {
       dongboGiaPO();
     }
   }, [sh]);
@@ -1804,7 +1839,7 @@ G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element.G_NAME_KD?.search('C
     <div className="quotationmanager">
       <div className="tracuuDataInspection">
         {showhidesearchdiv.current == true && (
-          <div className="tracuuDataInspectionform"  style={{ backgroundImage: theme.CMS.backgroundImage }}>
+          <div className="tracuuDataInspectionform" style={{ backgroundImage: theme.CMS.backgroundImage }}>
             <div className="forminput">
               <div className="forminputcolumn">
                 <label>
@@ -1847,15 +1882,15 @@ G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element.G_NAME_KD?.search('C
             <div className="formbutton">
               <div className="buttoncolumn">
                 <Button color={'primary'} variant="contained" size="small" fullWidth={true} sx={{ fontSize: '0.7rem', padding: '3px', backgroundColor: '#36D334' }} onClick={() => {
-                  
+
                   checkBP(userData, ["KD"], ["ALL"], ["ALL"], loadBangGiaMoiNhat);
                 }}>Last Price</Button>
                 <Button color={'primary'} variant="contained" size="small" fullWidth={true} sx={{ fontSize: '0.7rem', padding: '3px', backgroundColor: 'yellow', color: 'black' }} onClick={() => {
-                  
+
                   checkBP(userData, ["KD"], ["ALL"], ["ALL"], loadBangGia);
                 }}>Giá Ngang</Button>
                 <Button color={'primary'} variant="contained" size="small" fullWidth={true} sx={{ fontSize: '0.7rem', padding: '3px', backgroundColor: 'yellow', color: 'black' }} onClick={() => {
-                  
+
                   checkBP(userData, ["KD"], ["ALL"], ["ALL"], loadBangGia2);
                 }}>Giá Dọc</Button>
               </div>
@@ -1864,18 +1899,18 @@ G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element.G_NAME_KD?.search('C
                   checkBP(userData, ["KD"], ["Leader"], ["ALL"], pheduyetgia);
                 }}>Approve</Button>
                 <Button color={'primary'} variant="contained" size="small" fullWidth={true} sx={{ fontSize: '0.7rem', padding: '3px', backgroundColor: 'blue', color: 'yellow' }} onClick={() => {
-                  
+
                   checkBP(userData, ["KD"], ["ALL"], ["ALL"], confirmUpdateGiaHangLoat);
                 }}>Update</Button>
                 <Button color={'primary'} variant="contained" size="small" fullWidth={true} sx={{ fontSize: '0.7rem', padding: '3px', backgroundColor: 'red', color: 'black' }} onClick={() => {
-                  
+
                   checkBP(userData, ["KD"], ["ALL"], ["ALL"], confirmDeleteGiaHangLoat);
                 }}>Delete</Button>
               </div>
             </div>
           </div>
         )}
-        <div className="tracuuYCSXTable">          
+        <div className="tracuuYCSXTable">
           {priceTableDataAG}
         </div>
         {showhidePivotTable && (
@@ -2052,8 +2087,8 @@ G_NAME_KD: getAuditMode() == 0? element.G_NAME_KD : element.G_NAME_KD?.search('C
                     INS_EMPL: "",
                     INS_DATE: "",
                     MOQ: moq,
-                    PRICE_DATE: newpricedate,        
-                    BEP: Number(newbep),            
+                    PRICE_DATE: newpricedate,
+                    BEP: Number(newbep),
                     PROD_PRICE: Number(newprice),
                     PROD_MAIN_MATERIAL: selectedCode?.PROD_MAIN_MATERIAL,
                     REMARK: "",
