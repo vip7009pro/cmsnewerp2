@@ -1398,6 +1398,9 @@ const YCSXManager = () => {
       if (moment(uploadExcelJson[i].DELIVERY_DT,'YYYYMMDD').isBefore(moment(), 'day')) {
         err_code = 14; // ngày giao hàng dự kiến không được trước ngày hôm nay
       }
+      if (String(uploadExcelJson[i].PO_NO ?? "").trim() === "" && userData?.JOB_NAME !== "Leader") {
+        err_code = 15; // PO NO đang rỗng và chức vụ không phải Leader
+      }
       if (err_code === 0) {
         tempjson[i].CHECKSTATUS = "OK";
       } else if (err_code === 1) {
@@ -1429,6 +1432,8 @@ const YCSXManager = () => {
       }
        else if (err_code === 14) {
         tempjson[i].CHECKSTATUS = "NG: Ngày giao hàng dự kiến không được trước ngày hôm nay";
+      } else if (err_code === 15) {
+        tempjson[i].CHECKSTATUS = "NG: PO NO đang rỗng";
       }
     }
     setisLoading(false);
@@ -1464,6 +1469,9 @@ const YCSXManager = () => {
       if (!isApprovedSampleMonitor) err_code = 13;
       if (moment(uploadExcelJson[i].DELIVERY_DT,'YYYYMMDD').isBefore(moment(), 'day')) {
         err_code = 14; // ngày giao hàng dự kiến không được trước ngày hôm nay
+      }
+      if (String(uploadExcelJson[i].PO_NO ?? "").trim() === "" && userData?.JOB_NAME !== "Leader") {
+        err_code = 15; // PO NO đang rỗng và chức vụ không phải Leader
       }
       if (err_code === 0) {
         let err_code1: number = 0;
@@ -1681,6 +1689,8 @@ const YCSXManager = () => {
       }
        else if (err_code === 14) {
         tempjson[i].CHECKSTATUS = "NG: Ngày giao hàng dự kiến không được trước ngày hôm nay";
+      } else if (err_code === 15) {
+        tempjson[i].CHECKSTATUS = "NG: PO NO đang rỗng";
       }
     }
     setisLoading(false);
@@ -1830,6 +1840,9 @@ const YCSXManager = () => {
     if (!isApprovedSampleMonitor) err_code = 13;
     if (moment(deliverydate).isBefore(moment(), 'day')) {
       err_code = 14; // ngày giao hàng dự kiến không được trước ngày hôm nay
+    }
+    if (String(selectedPoNo?.PO_NO ?? "").trim() === "" && userData?.JOB_NAME !== "Leader") {
+      err_code = 15; // PO NO đang rỗng và chức vụ không phải Leader
     }
     if (err_code === 0) {
       if (newphanloai === "TT" || newphanloai === "AM") {
@@ -2047,6 +2060,8 @@ const YCSXManager = () => {
       Swal.fire("Thông báo", "NG: Code này chưa được duyệt sample monitor", "error");
     } else if (err_code === 14) {
       Swal.fire("Thông báo", "NG: Ngày giao hàng dự kiến không được trước ngày hôm nay", "error");
+    } else if (err_code === 15) {
+      Swal.fire("Thông báo", "NG: PO NO đang rỗng", "error");
     }
   };
   const clearYCSXform = () => {

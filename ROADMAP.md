@@ -3,6 +3,7 @@
 > Cập nhật gần nhất: 2026-12-29
 
 ## Cập nhật nghiệp vụ gần đây
+- [x] **(2026-12-29)** `YCSXManager.tsx`: Thêm checkpoint `err_code = 15` kiểm tra `PO_NO` rỗng khi `userData?.JOB_NAME !== "Leader"` ở `handle_checkYCSXHangLoat`, `handle_upYCSXHangLoat`, và `handle_add_1YCSX` trước `f_insertYCSX`, trả lỗi `"NG: PO NO đang rỗng"`.
 - [x] **(2026-12-29)** `QuotationManager.tsx`: Tự động phê duyệt (`pheduyetgia` theo `G_CODE`, `CUST_CD`, `MOQ`, `PRICE_DATE`, `FINAL: "Y"`, khớp backend) ngay sau mỗi sản phẩm up giá thành công trong hàm `uploadgia` và đồng bộ lại bảng giá dọc (`loadBangGia2`).
 
 ## Giai đoạn 1: Định giá & Bộ hồ sơ thương mại (Hoàn thành)

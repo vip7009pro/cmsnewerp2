@@ -19,7 +19,7 @@ import { useRenderLag } from "../../api/userRenderLag";
 import NavMenu from "../../components/NavMenu/NavMenu";
 import { MdChevronLeft, MdChevronRight } from "react-icons/md";
 import { Link } from "react-router-dom";
-export const current_ver: number = getCompany() === "CMS" ? 2650 : 443;
+export const current_ver: number = getCompany() === "CMS" ? 2650 : 444;
 interface ELE_ARRAY {
   REACT_ELE: any;
   ELE_NAME: string;
@@ -48,7 +48,7 @@ function Home() {
       tabs: state.totalSlice.tabs,
     }));
   console.log("company", company);
-  const menulist: MENU_LIST_DATA[] = useMemo( () => getMenuList(company, lang), [company, lang] );
+  const menulist: MENU_LIST_DATA[] = useMemo(() => getMenuList(company, lang), [company, lang]);
   const dispatch = useDispatch();
   const [checkVerWeb, setCheckVerWeb] = useState(1);
   const updatechamcongdiemdanh = useCallback(() => {
@@ -106,7 +106,7 @@ function Home() {
     generalQuery("checkWebVer", {})
       .then((response) => {
         if (response?.data?.tk_status !== "NG") {
-          console.log('webver',response.data.data[0].VERWEB);
+          console.log('webver', response.data.data[0].VERWEB);
           if (current_ver >= response.data.data[0].VERWEB) {
           } else {
             if (intervalID) {
@@ -386,11 +386,10 @@ function Home() {
                     allowScrollButtonsMobile
                     className="tabs"
                     style={{
-                      backgroundImage: `${
-                        company === "CMS"
+                      backgroundImage: `${company === "CMS"
                           ? theme.CMS.backgroundImage
                           : theme.PVN.backgroundImage
-                      }`,
+                        }`,
                       border: "none",
                       minHeight: "2px",
                       boxSizing: "border-box",
@@ -408,7 +407,7 @@ function Home() {
                               label={
                                 <div
                                   className="tabdiv"
-                                  style={{                                    
+                                  style={{
                                     display: "flex",
                                     fontSize: "0.8rem",
                                     justifyContent: "center",
@@ -418,9 +417,9 @@ function Home() {
                                     borderRadius: "25px",
                                     margin: "2px",
                                     cursor: "pointer",
-                                    backgroundColor: tabIndex === index ? "#1976d23e" : "transparent",                                    
+                                    backgroundColor: tabIndex === index ? "#1976d23e" : "transparent",
                                   }}
-                                 
+
                                 >
                                   <CustomTabLabel
                                     style={{
@@ -429,7 +428,7 @@ function Home() {
                                       whiteSpace: "nowrap",
                                       alignItems: "center",
                                     }}
-                                    
+
                                   >
                                     <span style={{ marginRight: "5px" }} onClick={() => {
                                       dispatch(settabIndex(index));
@@ -479,15 +478,15 @@ function Home() {
                         width: sidebarStatus ? "100%" : "100%",
                       }}
                     >
-                      <Suspense fallback={<div>Loading...</div>}>   
-                      {/* <PageShow pageId={ele.PAGE_ID ?? 0} /> */}                     
+                      <Suspense fallback={<div>Loading...</div>}>
+                        {/* <PageShow pageId={ele.PAGE_ID ?? 0} /> */}
                         {
-                          ele.PAGE_ID !== -1 ?  <PageTabs PageGroupID={ele.PAGE_ID ?? 0} />
-                        
-                        : 
-                        menulist.find(
-                          (menu) => menu.MENU_CODE === ele.ELE_CODE
-                        )?.MENU_ITEM}
+                          ele.PAGE_ID !== -1 ? <PageTabs PageGroupID={ele.PAGE_ID ?? 0} />
+
+                            :
+                            menulist.find(
+                              (menu) => menu.MENU_CODE === ele.ELE_CODE
+                            )?.MENU_ITEM}
                       </Suspense>
                     </div>
                   );
