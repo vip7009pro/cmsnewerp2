@@ -1,0 +1,1847 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Chọn Gói &amp; Tính Giá Chuyển Giao Mã Nguồn ERP – MES – C#</title>
+  <style>
+    :root {
+      --navy: #1b365d;
+      --navy-light: #2c5282;
+      --blue: #0f62fe;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+      --green: #166534;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --amber: #92400e;
+      --amber-bg: #fff8e6;
+      --amber-border: #fcd34d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #1e293b;
+      --muted: #475569;
+      --subtle: #64748b;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 8px 24px rgba(27, 54, 93, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 18px 0;
+    }
+
+    /* Banner */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #244775 65%, var(--navy-light) 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .hero-left {
+      flex: 1 1 520px;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #dbeafe;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .hero-sub {
+      color: #e2e8f0;
+      font-size: 14px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 112px;
+      text-align: center;
+    }
+
+    .stat-pill strong {
+      display: block;
+      font-size: 17px;
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .stat-pill span {
+      font-size: 11.5px;
+      color: #dbeafe;
+    }
+
+    /* Customer Info Bar */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+    }
+
+    .info-card {
+      margin-bottom: 18px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .field input:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(15, 98, 254, 0.12);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 8px;
+    }
+
+    /* Mode Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 12px;
+      padding: 13px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--navy-light);
+      background: #f8fafc;
+    }
+
+    .tab-btn.active {
+      border-color: var(--navy);
+      background: var(--blue-bg);
+      box-shadow: 0 0 0 1px var(--navy);
+    }
+
+    .tab-btn .tab-title {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 2px;
+    }
+
+    .tab-btn .tab-desc {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Main 2-column layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Presets */
+    .presets {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 12px 0 16px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-bg);
+    }
+
+    .preset-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
+    }
+
+    /* Module list */
+    .group-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--subtle);
+      margin: 14px 0 8px;
+    }
+
+    .item-card {
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 13px 14px;
+      background: #fff;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 9px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      user-select: none;
+    }
+
+    .item-card:hover {
+      border-color: #94a3b8;
+      background: #f8fafc;
+    }
+
+    .item-card.selected {
+      border-color: var(--navy-light);
+      background: #f4f8ff;
+    }
+
+    .item-card.required {
+      background: #f8fafc;
+      border-color: var(--border);
+      cursor: default;
+    }
+
+    .item-card.parent-group {
+      flex-direction: column;
+      gap: 10px;
+      cursor: default;
+    }
+
+    .item-card.parent-group:hover {
+      background: #fff;
+    }
+
+    .parent-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .sub-items {
+      width: 100%;
+      padding-left: 30px;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .sub-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-soft);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .sub-item:hover {
+      border-color: #94a3b8;
+    }
+
+    .sub-item.selected {
+      border-color: var(--blue-border);
+      background: var(--blue-bg);
+    }
+
+    .item-check {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--navy);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .item-check:disabled {
+      cursor: not-allowed;
+      opacity: 0.75;
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .item-price {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .item-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .badge-req {
+      background: #e2e8f0;
+      color: var(--navy);
+    }
+
+    .badge-hot {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .badge-opt {
+      background: var(--blue-bg);
+      color: var(--blue);
+    }
+
+    /* Counter for CR man-days */
+    .cr-row {
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 13px 14px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .cr-row.active {
+      border-color: var(--navy-light);
+      background: #f4f8ff;
+    }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .qty-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: #f1f5f9;
+      color: var(--navy);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .qty-input {
+      width: 54px;
+      height: 34px;
+      border: none;
+      border-left: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+      font-family: inherit;
+    }
+
+    .qty-input:focus {
+      outline: none;
+    }
+
+    /* Maintenance mode */
+    .maint-option {
+      border: 2px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #fff;
+      transition: all 0.15s;
+    }
+
+    .maint-option:hover {
+      border-color: #94a3b8;
+    }
+
+    .maint-option.selected {
+      border-color: var(--navy);
+      background: var(--blue-bg);
+    }
+
+    .compare-box {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .compare-box table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .compare-box th {
+      background: var(--navy);
+      color: #fff;
+      padding: 9px 12px;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .compare-box th.right,
+    .compare-box td.right {
+      text-align: right;
+    }
+
+    .compare-box td {
+      padding: 9px 12px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .compare-box tr.highlight td {
+      background: var(--green-bg);
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    /* Summary Sidebar */
+    .summary-card {
+      position: sticky;
+      top: 16px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--navy);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 18px 20px;
+    }
+
+    .summary-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--navy);
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+      margin-bottom: 12px;
+    }
+
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 13.5px;
+      padding: 5px 0;
+    }
+
+    .sum-row .label {
+      color: var(--muted);
+    }
+
+    .sum-row .val {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .sum-row.discount .label,
+    .sum-row.discount .val {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .nudge-box {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      border-left: 4px solid #d97706;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: var(--amber);
+      margin: 10px 0;
+      line-height: 1.45;
+    }
+
+    .full-bonus-box {
+      background: var(--green-bg);
+      border: 1px solid var(--green-border);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: var(--green);
+      margin: 10px 0;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .total-box {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 12px 0;
+    }
+
+    .total-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #bfdbfe;
+    }
+
+    .total-amount {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      margin: 2px 0 4px;
+      color: #fff;
+    }
+
+    .total-words {
+      font-size: 12px;
+      font-style: italic;
+      color: #e2e8f0;
+      line-height: 1.4;
+    }
+
+    .milestones {
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+    }
+
+    .milestones-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .ms-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      padding: 4px 0;
+      border-top: 1px dashed var(--border-soft);
+    }
+
+    .ms-row:first-of-type {
+      border-top: none;
+    }
+
+    .ms-row strong {
+      color: var(--navy);
+      white-space: nowrap;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 9px;
+      padding: 11px 14px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #0353e9;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--navy);
+      border: 1.5px solid var(--navy);
+    }
+
+    .btn-secondary:hover {
+      background: var(--blue-bg);
+    }
+
+    .btn-ghost {
+      background: #f1f5f9;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 9px 12px;
+    }
+
+    .btn-ghost:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .selected-preview {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    .selected-preview summary {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .selected-preview summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .selected-list {
+      margin-top: 8px;
+      padding-left: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Footer */
+    .footer-note {
+      margin-top: 20px;
+      background: #fff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 15px 20px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .footer-note strong {
+      color: var(--navy);
+    }
+
+    .footer-note ul {
+      margin-top: 6px;
+      padding-left: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px 20px;
+    }
+
+    /* Print header summary (hidden on screen) */
+    .print-only-header {
+      display: none;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 999;
+      text-align: center;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .summary-card {
+        position: static;
+      }
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+      .footer-note ul {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 20px;
+      }
+      .hero h1 {
+        font-size: 20px;
+      }
+      .total-amount {
+        font-size: 23px;
+      }
+      .sub-items {
+        padding-left: 14px;
+      }
+    }
+
+    /* Print Styles */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+      body {
+        background: #fff !important;
+        padding: 0;
+        color: #000;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .hero {
+        background: #1b365d !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        box-shadow: none;
+        padding: 16px 20px;
+        margin-bottom: 12px;
+      }
+      .hero-stats {
+        display: none;
+      }
+      .tabs,
+      .presets,
+      .actions,
+      .qty-btn,
+      .info-card,
+      .toast,
+      .nudge-box {
+        display: none !important;
+      }
+      .print-only-header {
+        display: block;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 12px;
+        font-size: 12.5px;
+      }
+      .workspace {
+        grid-template-columns: 1fr !important;
+        gap: 12px;
+      }
+      .card,
+      .summary-card,
+      .footer-note {
+        box-shadow: none !important;
+        border-color: #cbd5e1;
+        padding: 12px 14px;
+      }
+      .summary-card {
+        position: static;
+        page-break-inside: avoid;
+      }
+      .item-card {
+        padding: 7px 10px;
+        margin-bottom: 5px;
+        page-break-inside: avoid;
+      }
+      .item-card:not(.selected):not(.required):not(.parent-group) {
+        opacity: 0.45;
+      }
+      .total-box,
+      .full-bonus-box,
+      .compare-box th,
+      .compare-box tr.highlight td {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .selected-preview details {
+        display: block;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Banner -->
+    <header class="hero">
+      <div class="hero-left">
+        <span class="hero-kicker">BÁO GIÁ SỐ: BG-ERP-2026-01 &nbsp;•&nbsp; HIỆU LỰC 30 NGÀY</span>
+        <h1>BẢNG CHỌN GÓI &amp; TÍNH GIÁ CHUYỂN GIAO MÃ NGUỒN</h1>
+        <p class="hero-sub">Hệ thống ERP – MES – QMS – WMS – HRM &amp; Bộ 03 Ứng dụng C# đầu cuối tại xưởng (Không độc quyền — Ưu đãi riêng khách hàng hiện hữu)</p>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-pill">
+          <strong>~258.600+</strong>
+          <span>Dòng code Frontend</span>
+        </div>
+        <div class="stat-pill">
+          <strong>813+</strong>
+          <span>API Backend &amp; DB</span>
+        </div>
+        <div class="stat-pill">
+          <strong>03 App C#</strong>
+          <span>Đầu cuối nhà xưởng</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Print-only Customer Info Summary -->
+    <div id="printCustomerBox" class="print-only-header"></div>
+
+    <!-- Optional Customer Input -->
+    <section class="card info-card">
+      <div class="section-title">
+        <span>Thông tin Quý Công ty <span style="font-weight:400; color:var(--subtle); font-size:12.5px;">(tùy chọn — tự động điền vào bản Sao chép Zalo/Email &amp; In PDF)</span></span>
+      </div>
+      <div class="info-grid">
+        <div class="field">
+          <label for="custCompany">Tên công ty</label>
+          <input id="custCompany" type="text" placeholder="VD: Công ty TNHH ..." />
+        </div>
+        <div class="field">
+          <label for="custPerson">Người đại diện / Liên hệ</label>
+          <input id="custPerson" type="text" placeholder="VD: Anh Minh – Giám đốc" />
+        </div>
+        <div class="field">
+          <label for="custNote">Ghi chú thêm (nếu có)</label>
+          <input id="custNote" type="text" placeholder="VD: Dự kiến triển khai tháng tới..." />
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode Switch Tabs -->
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" id="tabSource" role="tab" aria-selected="true">
+        <span class="tab-title">1. Mua Chuyển giao Mã nguồn (Không độc quyền)</span>
+        <span class="tab-desc">Sở hữu bộ source sạch để đội ngũ IT nội bộ tự chủ vĩnh viễn</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabMaint" role="tab" aria-selected="false">
+        <span class="tab-title">2. Tham khảo: Dùng tiếp Bản Build + Bảo trì năm</span>
+        <span class="tab-desc">Tối ưu ngân sách trước mắt nếu chưa muốn đầu tư mua source ngay</span>
+      </button>
+    </div>
+
+    <div class="workspace">
+      <!-- LEFT COLUMN -->
+      <main>
+        <!-- SOURCE PANEL -->
+        <section class="card" id="sourcePanel">
+          <div class="section-title">
+            <span><span class="num">I</span>Chọn nhanh gói đề xuất hoặc tự tùy chỉnh từng phân hệ</span>
+          </div>
+          <div class="presets">
+            <button type="button" class="preset-btn active" data-preset="full">⭐ Gói Đề Xuất: Full Source + 03 App C# (2,15 tỷ)</button>
+            <button type="button" class="preset-btn" data-preset="full_mentor">Full Source + Cố vấn IT 03 tháng (2,27 tỷ)</button>
+            <button type="button" class="preset-btn" data-preset="web_only">Chỉ Web ERP–MES (Chưa gồm C#)</button>
+          </div>
+
+          <div class="group-label">Các hạng mục mã nguồn cốt lõi &amp; phân hệ Web ERP – MES</div>
+          <div id="moduleList"></div>
+
+          <div class="group-label" style="margin-top:18px;">Bộ ứng dụng C# đầu cuối tại xưởng (Có thể chọn trọn bộ hoặc lẻ từng app)</div>
+          <div id="csharpContainer"></div>
+
+          <div class="group-label" style="margin-top:18px;">Bàn giao kỹ thuật</div>
+          <div id="handoverContainer"></div>
+
+          <div class="section-title" style="margin-top:22px; margin-bottom:10px;">
+            <span><span class="num">II</span>Dịch vụ tùy chọn mở rộng (Add-ons)</span>
+          </div>
+          <div id="addonsContainer"></div>
+        </section>
+
+        <!-- MAINTENANCE PANEL -->
+        <section class="card hidden" id="maintPanel">
+          <div class="section-title" style="margin-bottom:12px;">
+            <span><span class="num">I</span>Chọn gói bảo trì bản build hàng năm</span>
+          </div>
+          <div id="maintOptions"></div>
+
+          <div class="section-title" style="margin-top:20px; margin-bottom:8px;">
+            <span><span class="num">II</span>So sánh chi phí 5 năm (Tham khảo quyết định đầu tư)</span>
+          </div>
+          <div class="compare-box">
+            <table>
+              <thead>
+                <tr>
+                  <th>Phương án</th>
+                  <th class="right">Năm 1</th>
+                  <th class="right">Tổng 5 năm</th>
+                  <th>Mức độ tự chủ</th>
+                </tr>
+              </thead>
+              <tbody id="compareBody"></tbody>
+            </table>
+          </div>
+          <p style="font-size:12px; color:var(--subtle); margin-top:8px;">
+            * Phương án Bảo trì phù hợp khi Quý Công ty chưa bố trí đội ngũ IT nội bộ. Khi sẵn sàng nâng cấp lên Full Source, vẫn được xem xét chính sách ưu đãi khách hàng hiện hữu.
+          </p>
+        </section>
+      </main>
+
+      <!-- RIGHT COLUMN: STICKY SUMMARY -->
+      <aside class="summary-card" id="summaryCard">
+        <div class="summary-title" id="summaryTitle">TỔNG HỢP CHI PHÍ DỰ KIẾN</div>
+        <div id="summaryRows"></div>
+        <div id="promoNotice"></div>
+
+        <div class="total-box">
+          <div class="total-label" id="totalLabel">Tổng thanh toán (NET, chưa gồm thuế)</div>
+          <div class="total-amount" id="totalAmount">2.150.000.000 VNĐ</div>
+          <div class="total-words" id="totalWords">Bằng chữ: Hai tỷ một trăm năm mươi triệu đồng chẵn.</div>
+        </div>
+
+        <div class="milestones" id="milestonesBox"></div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="btnCopy">📋 Sao chép tóm tắt gửi Zalo / Email</button>
+          <button type="button" class="btn btn-secondary" id="btnPrint">🖨️ In / Lưu PDF báo giá đã chọn</button>
+          <button type="button" class="btn btn-ghost" id="btnReset">↺ Đặt lại Gói Đề Xuất (Full Source 2,15 tỷ)</button>
+        </div>
+
+        <details class="selected-preview" open id="previewDetails">
+          <summary id="previewSummary">Chi tiết hạng mục đã chọn ▾</summary>
+          <ul class="selected-list" id="selectedList"></ul>
+        </details>
+      </aside>
+    </div>
+
+    <!-- Footer Legal / Technical Notes -->
+    <footer class="footer-note">
+      <strong>Lưu ý thương mại &amp; phạm vi bàn giao:</strong>
+      <ul>
+        <li><strong>Bản quyền:</strong> Chuyển giao không độc quyền, chỉ sử dụng nội bộ cho duy nhất pháp nhân &amp; địa chỉ nhà máy của Bên mua.</li>
+        <li><strong>Thuế:</strong> Đơn giá hiển thị là giá NET Bên bán thực nhận (chưa bao gồm thuế TNCN / VAT phát sinh nếu có).</li>
+        <li><strong>Thư viện bên thứ 3:</strong> Frontend sử dụng thư viện UI thương mại <em>DevExtreme</em>; Bên mua tự quản lý bản quyền bên thứ 3 khi khai thác.</li>
+        <li><strong>Thiết bị C#:</strong> Hỗ trợ đúng dòng máy in tem, máy quét &amp; máy chấm công hiện hữu tại nhà máy Bên mua.</li>
+      </ul>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ============================================================
+      // DATA (Synced 100% with Quotation BG-ERP-2026-01)
+      // ============================================================
+      const MODULES = [
+        {
+          id: "core",
+          num: "1",
+          name: "Nền tảng lõi hệ thống (Core Platform)",
+          desc: "Kiến trúc Web + Backend (813+ API) + DB, xác thực & phân quyền đa cấp, Socket.IO realtime, đa ngôn ngữ Việt–Hàn, cấu hình hệ thống & bảng tin/thông báo nội bộ.",
+          price: 200_000_000,
+          required: true,
+        },
+        {
+          id: "sales",
+          num: "2",
+          name: "Phân hệ Kinh doanh (Sales / CRM)",
+          desc: "Quản lý PO, FCST, Delivery Plan, Invoice, Báo giá & Bảng giá theo MOQ/BEP, YCSX, YCTK, khách hàng, cảnh báo Shortage & Over-production.",
+          price: 300_000_000,
+        },
+        {
+          id: "rnd",
+          num: "3",
+          name: "Phân hệ R&D & Kỹ thuật",
+          desc: "Quản lý BOM, Code Manager, trình thiết kế tem nhãn kéo thả (Barcode / QR / DataMatrix), quản lý giao nhận Dao/Film, Sample Monitor, theo dõi ĐTC.",
+          price: 280_000_000,
+        },
+        {
+          id: "qlsx",
+          num: "4",
+          name: "Phân hệ Quản lý SX & MRP",
+          desc: "Lập kế hoạch sản xuất (QLSXPLAN, QuickPlan), phân bổ & năng lực máy (CAPA), tính liệu MRP, lịch sử chỉ thị, quản lý lương sản lượng P3.",
+          price: 450_000_000,
+        },
+        {
+          id: "mes_qc",
+          num: "5",
+          name: "Phân hệ MES Xưởng & QMS / QC",
+          desc: "Báo cáo SX theo cuộn (Roll), BTP tự động, IQC / PQC / OQC / ĐTC / CS / ISO, Patrol, truy xuất nguồn gốc lot, chế độ Audit Mode chuẩn đánh giá FDI.",
+          price: 490_000_000,
+        },
+        {
+          id: "wms",
+          num: "6",
+          name: "Phân hệ Kho (WMS) & Mua hàng",
+          desc: "Quản lý Kho TP, Kho Liệu, Kho SX, Kho Ảo/Sub, quản lý vật liệu (QLVL), báo cáo xuất – nhập – tồn chi tiết.",
+          price: 220_000_000,
+        },
+        {
+          id: "hrm",
+          num: "7",
+          name: "Phân hệ Nhân sự (HRM)",
+          desc: "Điểm danh nhóm, bảng chấm công, đăng ký & phê duyệt nghỉ nhiều cấp, điều chuyển team, quản lý phòng ban & báo cáo nhân sự.",
+          price: 180_000_000,
+        },
+      ];
+
+      const CSHARP_APPS = [
+        {
+          id: "cs_scan",
+          code: "8a",
+          name: "App Beep Scan Lot theo công đoạn",
+          desc: "Quét mã lot trực tiếp tại chuyền sản xuất, ghi nhận tiến độ và cảnh báo âm thanh (beep) tức thời.",
+          price: 120_000_000,
+        },
+        {
+          id: "cs_print",
+          code: "8b",
+          name: "App In tem công đoạn & tem kho",
+          desc: "Xuất lệnh in tem công đoạn và tem kho tương thích đúng dòng máy in đang vận hành tại nhà máy.",
+          price: 100_000_000,
+        },
+        {
+          id: "cs_att",
+          code: "8c",
+          name: "App kết nối máy chấm công & đồng bộ công",
+          desc: "Kết nối SDK máy chấm công hiện hữu, tự động tải dữ liệu vào/ra và đồng bộ lên hệ thống ERP.",
+          price: 80_000_000,
+        },
+      ];
+
+      const HANDOVER_ITEM = {
+        id: "handover",
+        num: "9",
+        name: "Làm sạch mã nguồn riêng & 05 buổi chuyển giao kỹ thuật",
+        desc: "Tách riêng cấu hình cho Bên mua, loại bỏ dấu vết dự án khác, tài liệu hướng dẫn dựng môi trường và 05 buổi chuyển giao build/deploy/cấu trúc DB.",
+        price: 80_000_000,
+        required: true,
+      };
+
+      const MENTOR_ADDON = {
+        id: "mentor",
+        name: "Gói Cố vấn & Đào tạo chuyển giao chuyên sâu (03 tháng)",
+        desc: "Đồng hành cùng đội ngũ IT Bên mua (tối đa 02 buổi/tuần): giải thích sâu luồng DB/API, QLSX, MRP, QC, App C# và review chỉnh sửa mã nguồn.",
+        price: 120_000_000,
+      };
+
+      const CR_UNIT_PRICE = 4_500_000;
+      const FULL_SOURCE_LIST_PRICE = 2_500_000_000;
+      const FULL_SOURCE_DISCOUNT = 350_000_000;
+
+      const MAINT_PLANS = [
+        {
+          id: "maint_std",
+          name: "Gói Bảo trì tiêu chuẩn (Hàng năm)",
+          desc: "Duy trì vận hành ổn định bản build hiện hữu, hỗ trợ xử lý sự cố kỹ thuật & sao lưu định kỳ trong giờ hành chính.",
+          price: 120_000_000,
+        },
+        {
+          id: "maint_plus",
+          name: "Gói Bảo trì + Nâng cấp định kỳ (Hàng năm)",
+          desc: "Bao gồm toàn bộ Gói tiêu chuẩn, ưu tiên phản hồi nhanh ngoài giờ và cập nhật/tinh chỉnh nhẹ biểu mẫu báo cáo theo quý.",
+          price: 150_000_000,
+        },
+      ];
+
+      // ============================================================
+      // STATE
+      // ============================================================
+      const state = {
+        mode: "source", // "source" | "maint"
+        selectedModules: new Set(MODULES.map((m) => m.id)),
+        selectedCSharp: new Set(CSHARP_APPS.map((a) => a.id)),
+        mentor: false,
+        crDays: 0,
+        maintPlan: "maint_std",
+        activePreset: "full",
+      };
+
+      // ============================================================
+      // FORMATTERS & VIETNAMESE NUMBER TO WORDS
+      // ============================================================
+      function fmtVND(amount) {
+        return Math.round(amount).toLocaleString("vi-VN") + " VNĐ";
+      }
+
+      function fmtNum(amount) {
+        return Math.round(amount).toLocaleString("vi-VN");
+      }
+
+      function readThreeDigits(num, showZeroHundred) {
+        const digits = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"];
+        const hundreds = Math.floor(num / 100);
+        const tens = Math.floor((num % 100) / 10);
+        const units = num % 10;
+        const parts = [];
+
+        if (hundreds > 0 || showZeroHundred) {
+          parts.push(digits[hundreds] + " trăm");
+        }
+
+        if (tens > 1) {
+          parts.push(digits[tens] + " mươi");
+          if (units === 1) parts.push("mốt");
+          else if (units === 4) parts.push("bốn");
+          else if (units === 5) parts.push("lăm");
+          else if (units > 0) parts.push(digits[units]);
+        } else if (tens === 1) {
+          parts.push("mười");
+          if (units === 5) parts.push("lăm");
+          else if (units > 0) parts.push(digits[units]);
+        } else if (units > 0) {
+          if (hundreds > 0 || showZeroHundred) parts.push("linh");
+          parts.push(digits[units]);
+        }
+
+        return parts.join(" ");
+      }
+
+      function numberToVietnameseWords(amount) {
+        let n = Math.round(amount);
+        if (n === 0) return "Không đồng.";
+        if (n < 0) return "Âm " + numberToVietnameseWords(-n).toLowerCase();
+
+        const scales = ["", "nghìn", "triệu", "tỷ", "nghìn tỷ", "triệu tỷ"];
+        const groups = [];
+        while (n > 0) {
+          groups.push(n % 1000);
+          n = Math.floor(n / 1000);
+        }
+
+        const words = [];
+        for (let i = groups.length - 1; i >= 0; i--) {
+          const g = groups[i];
+          if (g === 0) continue;
+          const isHighest = i === groups.length - 1;
+          const gWords = readThreeDigits(g, !isHighest);
+          words.push(scales[i] ? gWords + " " + scales[i] : gWords);
+        }
+
+        let sentence = words.join(" ").replace(/\s+/g, " ").trim();
+        sentence = sentence.charAt(0).toUpperCase() + sentence.slice(1);
+        return sentence + " đồng chẵn.";
+      }
+
+      // ============================================================
+      // PRICING CALCULATION
+      // ============================================================
+      function calculateSourcePricing() {
+        const selectedModuleList = MODULES.filter((m) => state.selectedModules.has(m.id));
+        const selectedCSharpList = CSHARP_APPS.filter((a) => state.selectedCSharp.has(a.id));
+
+        const moduleSum = selectedModuleList.reduce((s, m) => s + m.price, 0);
+        const csharpSum = selectedCSharpList.reduce((s, a) => s + a.price, 0);
+        const handoverSum = HANDOVER_ITEM.price;
+
+        const sourceListTotal = moduleSum + csharpSum + handoverSum;
+        const isFull =
+          selectedModuleList.length === MODULES.length &&
+          selectedCSharpList.length === CSHARP_APPS.length;
+
+        let discount = 0;
+        let discountLabel = "";
+        if (isFull) {
+          discount = FULL_SOURCE_DISCOUNT;
+          discountLabel = "Ưu đãi tri ân trọn bộ khách cũ";
+        } else if (sourceListTotal >= 1_800_000_000) {
+          discount = Math.min(Math.round(sourceListTotal * 0.12), 250_000_000);
+          discountLabel = "Ưu đãi khách cũ (12%, tối đa 250tr)";
+        } else {
+          discount = Math.min(Math.round(sourceListTotal * 0.1), 150_000_000);
+          discountLabel = "Ưu đãi khách cũ (10%, tối đa 150tr)";
+        }
+
+        const sourceNet = sourceListTotal - discount;
+        const mentorSum = state.mentor ? MENTOR_ADDON.price : 0;
+        const crSum = state.crDays * CR_UNIT_PRICE;
+        const addonsTotal = mentorSum + crSum;
+        const grandTotal = sourceNet + addonsTotal;
+
+        const itemCount =
+          selectedModuleList.length +
+          (selectedCSharpList.length > 0 ? 1 : 0) +
+          1; // +1 handover
+
+        const totalSelectedSubUnits = selectedModuleList.length + selectedCSharpList.length + 1;
+
+        return {
+          selectedModuleList,
+          selectedCSharpList,
+          sourceListTotal,
+          isFull,
+          discount,
+          discountLabel,
+          sourceNet,
+          mentorSum,
+          crSum,
+          addonsTotal,
+          grandTotal,
+          pay1: Math.round(grandTotal / 2),
+          pay2: grandTotal - Math.round(grandTotal / 2),
+          itemCount,
+          totalSelectedSubUnits,
+        };
+      }
+
+      // ============================================================
+      // RENDERING
+      // ============================================================
+      function renderSourceLists() {
+        // 1. Modules 1-7
+        const moduleListEl = document.getElementById("moduleList");
+        moduleListEl.innerHTML = MODULES.map((m) => {
+          const checked = state.selectedModules.has(m.id);
+          const cls = ["item-card", checked ? "selected" : "", m.required ? "required" : ""].join(" ");
+          const badge = m.required ? '<span class="badge badge-req">Bắt buộc</span>' : "";
+          return `
+            <label class="${cls}" data-module-id="${m.id}">
+              <input class="item-check" type="checkbox" data-type="module" data-id="${m.id}" ${checked ? "checked" : ""} ${m.required ? "disabled" : ""} />
+              <div class="item-body">
+                <div class="item-head">
+                  <span class="item-name">${m.num}. ${m.name}${badge}</span>
+                  <span class="item-price">${fmtNum(m.price)} VNĐ</span>
+                </div>
+                <div class="item-desc">${m.desc}</div>
+              </div>
+            </label>
+          `;
+        }).join("");
+
+        // 2. Module 8 (C# Apps group with 3 individual sub-apps)
+        const csharpCount = state.selectedCSharp.size;
+        const csharpSum = CSHARP_APPS.filter((a) => state.selectedCSharp.has(a.id)).reduce((s, a) => s + a.price, 0);
+        const allCs = csharpCount === CSHARP_APPS.length;
+        const csharpEl = document.getElementById("csharpContainer");
+        csharpEl.innerHTML = `
+          <div class="item-card parent-group ${csharpCount > 0 ? "selected" : ""}">
+            <div class="parent-head" id="csGroupToggle">
+              <input class="item-check" type="checkbox" id="csMasterCheck" ${allCs ? "checked" : ""} />
+              <div class="item-body">
+                <div class="item-head">
+                  <span class="item-name">8. Bộ 03 ứng dụng C# đầu cuối tại xưởng <span class="badge badge-hot">Thực chiến xưởng</span></span>
+                  <span class="item-price">${fmtNum(csharpSum)} / 300.000.000 VNĐ</span>
+                </div>
+                <div class="item-desc">Tích vào đây để chọn nhanh cả 03 ứng dụng, hoặc chọn lẻ từng ứng dụng phù hợp bên dưới.</div>
+              </div>
+            </div>
+            <div class="sub-items">
+              ${CSHARP_APPS.map((a) => {
+                const checked = state.selectedCSharp.has(a.id);
+                return `
+                  <label class="sub-item ${checked ? "selected" : ""}">
+                    <input class="item-check" type="checkbox" data-type="csharp" data-id="${a.id}" ${checked ? "checked" : ""} />
+                    <div class="item-body">
+                      <div class="item-head">
+                        <span class="item-name" style="font-size:13.2px;">${a.code}. ${a.name}</span>
+                        <span class="item-price" style="font-size:13.2px;">${fmtNum(a.price)} VNĐ</span>
+                      </div>
+                      <div class="item-desc" style="font-size:12px;">${a.desc}</div>
+                    </div>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+
+        const csMaster = document.getElementById("csMasterCheck");
+        csMaster.indeterminate = csharpCount > 0 && !allCs;
+        csMaster.addEventListener("change", (e) => {
+          state.activePreset = "";
+          if (e.target.checked) {
+            CSHARP_APPS.forEach((a) => state.selectedCSharp.add(a.id));
+          } else {
+            state.selectedCSharp.clear();
+          }
+          renderAll();
+        });
+        document.getElementById("csGroupToggle").addEventListener("click", (e) => {
+          if (e.target === csMaster) return;
+          csMaster.checked = !allCs;
+          csMaster.dispatchEvent(new Event("change"));
+        });
+
+        // 3. Module 9 (Required handover)
+        document.getElementById("handoverContainer").innerHTML = `
+          <div class="item-card required selected">
+            <input class="item-check" type="checkbox" checked disabled />
+            <div class="item-body">
+              <div class="item-head">
+                <span class="item-name">${HANDOVER_ITEM.num}. ${HANDOVER_ITEM.name}<span class="badge badge-req">Bắt buộc</span></span>
+                <span class="item-price">${fmtNum(HANDOVER_ITEM.price)} VNĐ</span>
+              </div>
+              <div class="item-desc">${HANDOVER_ITEM.desc}</div>
+            </div>
+          </div>
+        `;
+
+        // 4. Add-ons
+        document.getElementById("addonsContainer").innerHTML = `
+          <label class="item-card ${state.mentor ? "selected" : ""}">
+            <input class="item-check" type="checkbox" id="mentorCheck" ${state.mentor ? "checked" : ""} />
+            <div class="item-body">
+              <div class="item-head">
+                <span class="item-name">${MENTOR_ADDON.name}<span class="badge badge-opt">Tùy chọn</span></span>
+                <span class="item-price">+ ${fmtNum(MENTOR_ADDON.price)} VNĐ</span>
+              </div>
+              <div class="item-desc">${MENTOR_ADDON.desc}</div>
+            </div>
+          </label>
+          <div class="cr-row ${state.crDays > 0 ? "active" : ""}">
+            <div style="flex:1; min-width:220px;">
+              <div class="item-name">Ngày công tùy biến tính năng mới / CR <span class="badge badge-opt">Tùy chọn</span></div>
+              <div class="item-desc">Lập trình báo cáo, biểu mẫu hoặc tích hợp thiết bị/SDK mới (${fmtNum(CR_UNIT_PRICE)} VNĐ / ngày công).</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="qty-box">
+                <button type="button" class="qty-btn" id="crMinus" aria-label="Giảm ngày công">−</button>
+                <input type="number" min="0" max="200" step="1" class="qty-input" id="crInput" value="${state.crDays}" />
+                <button type="button" class="qty-btn" id="crPlus" aria-label="Tăng ngày công">+</button>
+              </div>
+              <span class="item-price" style="min-width:118px; text-align:right;">${state.crDays > 0 ? "+ " + fmtNum(state.crDays * CR_UNIT_PRICE) + " VNĐ" : "0 VNĐ"}</span>
+            </div>
+          </div>
+        `;
+
+        // Wire events
+        moduleListEl.querySelectorAll('input[data-type="module"]').forEach((el) => {
+          el.addEventListener("change", () => {
+            state.activePreset = "";
+            if (el.checked) state.selectedModules.add(el.dataset.id);
+            else state.selectedModules.delete(el.dataset.id);
+            renderAll();
+          });
+        });
+
+        csharpEl.querySelectorAll('input[data-type="csharp"]').forEach((el) => {
+          el.addEventListener("change", () => {
+            state.activePreset = "";
+            if (el.checked) state.selectedCSharp.add(el.dataset.id);
+            else state.selectedCSharp.delete(el.dataset.id);
+            renderAll();
+          });
+        });
+
+        document.getElementById("mentorCheck").addEventListener("change", (e) => {
+          state.activePreset = "";
+          state.mentor = e.target.checked;
+          renderAll();
+        });
+
+        document.getElementById("crMinus").addEventListener("click", () => {
+          state.crDays = Math.max(0, state.crDays - 1);
+          renderAll();
+        });
+        document.getElementById("crPlus").addEventListener("click", () => {
+          state.crDays = Math.min(200, state.crDays + 1);
+          renderAll();
+        });
+        document.getElementById("crInput").addEventListener("change", (e) => {
+          const v = parseInt(e.target.value, 10);
+          state.crDays = Number.isFinite(v) && v >= 0 ? Math.min(200, v) : 0;
+          renderAll();
+        });
+
+        // Preset buttons highlight
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.preset === state.activePreset);
+        });
+      }
+
+      function renderMaintPanel() {
+        const maintEl = document.getElementById("maintOptions");
+        maintEl.innerHTML = MAINT_PLANS.map((plan) => {
+          const selected = state.maintPlan === plan.id;
+          return `
+            <label class="maint-option ${selected ? "selected" : ""}">
+              <input class="item-check" type="radio" name="maintPlan" value="${plan.id}" ${selected ? "checked" : ""} />
+              <div class="item-body">
+                <div class="item-head">
+                  <span class="item-name">${plan.name}</span>
+                  <span class="item-price">${fmtNum(plan.price)} VNĐ / năm</span>
+                </div>
+                <div class="item-desc">${plan.desc}</div>
+              </div>
+            </label>
+          `;
+        }).join("");
+
+        maintEl.querySelectorAll('input[name="maintPlan"]').forEach((r) => {
+          r.addEventListener("change", () => {
+            state.maintPlan = r.value;
+            renderAll();
+          });
+        });
+
+        const selectedPlan = MAINT_PLANS.find((p) => p.id === state.maintPlan) || MAINT_PLANS[0];
+        const total5Y = selectedPlan.price * 5;
+        document.getElementById("compareBody").innerHTML = `
+          <tr>
+            <td><strong>${selectedPlan.name}</strong></td>
+            <td class="right">${fmtNum(selectedPlan.price)} VNĐ</td>
+            <td class="right"><strong>${fmtNum(total5Y)} VNĐ</strong></td>
+            <td>Phụ thuộc nhà cung cấp, không có mã nguồn</td>
+          </tr>
+          <tr class="highlight">
+            <td>Full Source + 03 App C# (Mua 1 lần)</td>
+            <td class="right">2.150.000.000 VNĐ</td>
+            <td class="right">2.150.000.000 VNĐ</td>
+            <td>Tự chủ 100%, không mất phí bảo trì năm</td>
+          </tr>
+        `;
+      }
+
+      function renderSummary() {
+        const titleEl = document.getElementById("summaryTitle");
+        const rowsEl = document.getElementById("summaryRows");
+        const promoEl = document.getElementById("promoNotice");
+        const totalLabelEl = document.getElementById("totalLabel");
+        const totalAmountEl = document.getElementById("totalAmount");
+        const totalWordsEl = document.getElementById("totalWords");
+        const msEl = document.getElementById("milestonesBox");
+        const listEl = document.getElementById("selectedList");
+        const previewSummaryEl = document.getElementById("previewSummary");
+
+        if (state.mode === "source") {
+          const calc = calculateSourcePricing();
+          titleEl.textContent = "TỔNG HỢP CHI PHÍ MÃ NGUỒN";
+          rowsEl.innerHTML = `
+            <div class="sum-row">
+              <span class="label">Số hạng mục chính đã chọn</span>
+              <span class="val">${calc.itemCount} / 9 hạng mục</span>
+            </div>
+            <div class="sum-row">
+              <span class="label">Tổng giá niêm yết mã nguồn</span>
+              <span class="val">${fmtVND(calc.sourceListTotal)}</span>
+            </div>
+            <div class="sum-row discount">
+              <span class="label">${calc.discountLabel}</span>
+              <span class="val">− ${fmtVND(calc.discount)}</span>
+            </div>
+            ${
+              calc.mentorSum > 0
+                ? `<div class="sum-row"><span class="label">Cố vấn chuyên sâu (03 tháng)</span><span class="val">+ ${fmtVND(calc.mentorSum)}</span></div>`
+                : ""
+            }
+            ${
+              calc.crSum > 0
+                ? `<div class="sum-row"><span class="label">Tùy biến / CR (${state.crDays} ngày công)</span><span class="val">+ ${fmtVND(calc.crSum)}</span></div>`
+                : ""
+            }
+          `;
+
+          if (calc.isFull) {
+            promoEl.innerHTML = `<div class="full-bonus-box">✓ Đã mở khóa mức ưu đãi tri ân tối đa: <strong>−350.000.000 VNĐ</strong> cho trọn bộ Full Source + 03 App C#.</div>`;
+          } else {
+            const extraIfFull = FULL_SOURCE_LIST_PRICE - FULL_SOURCE_DISCOUNT - calc.sourceNet;
+            const note =
+              extraIfFull > 0
+                ? `Chỉ thêm <strong>${fmtVND(extraIfFull)}</strong> để nhận trọn bộ 9/9 hạng mục kèm mức giảm tối đa.`
+                : `Bạn có thể nâng lên trọn bộ 9/9 hạng mục để mở khóa mức ưu đãi tối đa 350.000.000 VNĐ.`;
+            promoEl.innerHTML = `<div class="nudge-box">💡 <strong>Gợi ý tiết kiệm:</strong> Chọn đủ trọn bộ 9 hạng mục để mở khóa mức ưu đãi tri ân tối đa <strong>350.000.000 VNĐ</strong>. ${note}</div>`;
+          }
+
+          totalLabelEl.textContent = "Tổng thanh toán (NET, chưa gồm thuế)";
+          totalAmountEl.textContent = fmtVND(calc.grandTotal);
+          totalWordsEl.textContent = "Bằng chữ: " + numberToVietnameseWords(calc.grandTotal);
+
+          msEl.innerHTML = `
+            <div class="milestones-title">Tiến độ thanh toán (02 đợt)</div>
+            <div class="ms-row">
+              <span>Đợt 1 (50%) — Khi ký Hợp đồng</span>
+              <strong>${fmtVND(calc.pay1)}</strong>
+            </div>
+            <div class="ms-row">
+              <span>Đợt 2 (50%) — Build khớp &amp; giao source</span>
+              <strong>${fmtVND(calc.pay2)}</strong>
+            </div>
+          `;
+
+          const items = [];
+          calc.selectedModuleList.forEach((m) => items.push(`${m.num}. ${m.name} (${fmtNum(m.price)})`));
+          calc.selectedCSharpList.forEach((a) => items.push(`${a.code}. App C# – ${a.name.replace(/^App\s+/i, "")} (${fmtNum(a.price)})`));
+          items.push(`${HANDOVER_ITEM.num}. ${HANDOVER_ITEM.name} (${fmtNum(HANDOVER_ITEM.price)})`);
+          if (state.mentor) items.push(`+ ${MENTOR_ADDON.name} (${fmtNum(MENTOR_ADDON.price)})`);
+          if (state.crDays > 0) items.push(`+ Tùy biến / CR: ${state.crDays} ngày công (${fmtNum(calc.crSum)})`);
+
+          previewSummaryEl.textContent = `Chi tiết ${items.length} mục đã chọn ▾`;
+          listEl.innerHTML = items.map((t) => `<li>${t}</li>`).join("");
+        } else {
+          const plan = MAINT_PLANS.find((p) => p.id === state.maintPlan) || MAINT_PLANS[0];
+          titleEl.textContent = "PHƯƠNG ÁN BẢO TRÌ HÀNG NĂM";
+          rowsEl.innerHTML = `
+            <div class="sum-row">
+              <span class="label">Gói đã chọn</span>
+              <span class="val" style="text-align:right; max-width:200px; white-space:normal;">${plan.name}</span>
+            </div>
+            <div class="sum-row">
+              <span class="label">Chu kỳ thanh toán</span>
+              <span class="val">12 tháng / lần</span>
+            </div>
+            <div class="sum-row">
+              <span class="label">Chi phí bình quân tháng</span>
+              <span class="val">${fmtVND(plan.price / 12)}</span>
+            </div>
+          `;
+          promoEl.innerHTML = `<div class="nudge-box">📌 Phương án này giữ nguyên bản build hiện hữu (không bàn giao mã nguồn). Chi phí 5 năm tương đương <strong>${fmtVND(plan.price * 5)}</strong>.</div>`;
+          totalLabelEl.textContent = "Phí bảo trì hàng năm (NET, chưa gồm thuế)";
+          totalAmountEl.textContent = fmtVND(plan.price);
+          totalWordsEl.textContent = "Bằng chữ: " + numberToVietnameseWords(plan.price);
+
+          msEl.innerHTML = `
+            <div class="milestones-title">Phương thức thanh toán</div>
+            <div class="ms-row">
+              <span>Thanh toán 100% đầu kỳ năm</span>
+              <strong>${fmtVND(plan.price)}</strong>
+            </div>
+          `;
+
+          previewSummaryEl.textContent = `Chi tiết gói bảo trì ▾`;
+          listEl.innerHTML = `<li>${plan.name}: ${fmtVND(plan.price)} / năm</li><li>${plan.desc}</li>`;
+        }
+
+        renderPrintCustomerBox();
+      }
+
+      function renderPrintCustomerBox() {
+        const company = document.getElementById("custCompany").value.trim();
+        const person = document.getElementById("custPerson").value.trim();
+        const note = document.getElementById("custNote").value.trim();
+        const today = new Date();
+        const dateStr = `${String(today.getDate()).padStart(2, "0")}/${String(today.getMonth() + 1).padStart(2, "0")}/${today.getFullYear()}`;
+
+        const lines = [`<strong>Ngày lập bản chọn gói:</strong> ${dateStr}`];
+        if (company) lines.push(`<strong>Công ty:</strong> ${escapeHtml(company)}`);
+        if (person) lines.push(`<strong>Người liên hệ:</strong> ${escapeHtml(person)}`);
+        if (note) lines.push(`<strong>Ghi chú:</strong> ${escapeHtml(note)}`);
+        document.getElementById("printCustomerBox").innerHTML = lines.join(" &nbsp;&nbsp;|&nbsp;&nbsp; ");
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderAll() {
+        const isSource = state.mode === "source";
+        document.getElementById("sourcePanel").classList.toggle("hidden", !isSource);
+        document.getElementById("maintPanel").classList.toggle("hidden", isSource);
+        document.getElementById("tabSource").classList.toggle("active", isSource);
+        document.getElementById("tabSource").setAttribute("aria-selected", String(isSource));
+        document.getElementById("tabMaint").classList.toggle("active", !isSource);
+        document.getElementById("tabMaint").setAttribute("aria-selected", String(!isSource));
+
+        if (isSource) renderSourceLists();
+        else renderMaintPanel();
+        renderSummary();
+      }
+
+      // ============================================================
+      // PRESETS & ACTIONS
+      // ============================================================
+      function applyPreset(name) {
+        state.mode = "source";
+        state.activePreset = name;
+        state.crDays = 0;
+
+        if (name === "full") {
+          state.selectedModules = new Set(MODULES.map((m) => m.id));
+          state.selectedCSharp = new Set(CSHARP_APPS.map((a) => a.id));
+          state.mentor = false;
+        } else if (name === "full_mentor") {
+          state.selectedModules = new Set(MODULES.map((m) => m.id));
+          state.selectedCSharp = new Set(CSHARP_APPS.map((a) => a.id));
+          state.mentor = true;
+        } else if (name === "web_only") {
+          state.selectedModules = new Set(MODULES.map((m) => m.id));
+          state.selectedCSharp.clear();
+          state.mentor = false;
+        }
+        renderAll();
+      }
+
+      function buildShareText() {
+        const company = document.getElementById("custCompany").value.trim();
+        const person = document.getElementById("custPerson").value.trim();
+        const note = document.getElementById("custNote").value.trim();
+
+        const lines = ["XÁC NHẬN LỰA CHỌN GÓI ERP – MES – C# (BG-ERP-2026-01)"];
+        if (company) lines.push(`• Công ty: ${company}`);
+        if (person) lines.push(`• Liên hệ: ${person}`);
+
+        if (state.mode === "source") {
+          const calc = calculateSourcePricing();
+          lines.push("• Phương án: Chuyển giao quyền sử dụng mã nguồn (Không độc quyền)");
+          lines.push("• Các hạng mục đã chọn:");
+          calc.selectedModuleList.forEach((m) => lines.push(`  - ${m.num}. ${m.name}: ${fmtVND(m.price)}`));
+          if (calc.selectedCSharpList.length > 0) {
+            calc.selectedCSharpList.forEach((a) => lines.push(`  - ${a.code}. ${a.name}: ${fmtVND(a.price)}`));
+          }
+          lines.push(`  - ${HANDOVER_ITEM.num}. ${HANDOVER_ITEM.name}: ${fmtVND(HANDOVER_ITEM.price)}`);
+          if (state.mentor) lines.push(`  - Add-on: ${MENTOR_ADDON.name}: +${fmtVND(MENTOR_ADDON.price)}`);
+          if (state.crDays > 0) lines.push(`  - Add-on: Tùy biến / CR (${state.crDays} ngày công): +${fmtVND(calc.crSum)}`);
+          lines.push("");
+          lines.push(`• Tổng niêm yết mã nguồn: ${fmtVND(calc.sourceListTotal)}`);
+          lines.push(`• ${calc.discountLabel}: -${fmtVND(calc.discount)}`);
+          if (calc.addonsTotal > 0) lines.push(`• Dịch vụ tùy chọn: +${fmtVND(calc.addonsTotal)}`);
+          lines.push(`• TỔNG THANH TOÁN (NET, chưa gồm thuế): ${fmtVND(calc.grandTotal)}`);
+          lines.push(`  (${numberToVietnameseWords(calc.grandTotal)})`);
+          lines.push(`• Thanh toán 2 đợt: Đợt 1 (50%): ${fmtVND(calc.pay1)} | Đợt 2 (50%): ${fmtVND(calc.pay2)}`);
+        } else {
+          const plan = MAINT_PLANS.find((p) => p.id === state.maintPlan) || MAINT_PLANS[0];
+          lines.push("• Phương án: Dùng tiếp Bản Build + Bảo trì hàng năm");
+          lines.push(`• Gói chọn: ${plan.name}`);
+          lines.push(`• Chi phí (NET, chưa gồm thuế): ${fmtVND(plan.price)} / năm`);
+          lines.push(`  (${numberToVietnameseWords(plan.price)})`);
+        }
+
+        if (note) lines.push(`• Ghi chú: ${note}`);
+        return lines.join("\n");
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      async function copySummary() {
+        const text = buildShareText();
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.left = "-9999px";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showToast("✓ Đã sao chép tóm tắt! Bạn có thể dán gửi qua Zalo / Email.");
+        } catch (err) {
+          showToast("Không sao chép tự động được — vui lòng dùng nút In / Lưu PDF.");
+        }
+      }
+
+      // Wire static buttons
+      document.getElementById("tabSource").addEventListener("click", () => {
+        state.mode = "source";
+        renderAll();
+      });
+      document.getElementById("tabMaint").addEventListener("click", () => {
+        state.mode = "maint";
+        renderAll();
+      });
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+      });
+      document.getElementById("btnCopy").addEventListener("click", copySummary);
+      document.getElementById("btnPrint").addEventListener("click", () => {
+        document.getElementById("previewDetails").open = true;
+        renderPrintCustomerBox();
+        window.print();
+      });
+      document.getElementById("btnReset").addEventListener("click", () => {
+        applyPreset("full");
+        showToast("↺ Đã đặt lại về Gói Đề Xuất (Full Source 2,15 tỷ VNĐ).");
+      });
+      ["custCompany", "custPerson", "custNote"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderPrintCustomerBox);
+      });
+
+      // Init
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

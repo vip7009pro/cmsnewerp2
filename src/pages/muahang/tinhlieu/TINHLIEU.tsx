@@ -621,12 +621,12 @@ const TINHLIEU = () => {
       },
     },
     {
-      field: "ORIGIN_PRICE",
-      headerName: "ORIGIN_PRICE",
+      field: "OPEN_PRICE",
+      headerName: "OPEN_PRICE",
       width: 100,
       cellRenderer: (params: any) => {
-        return <span style={{ color: params.data.ORIGIN_PRICE < 0 ? "#ff0000" : "#000000", fontWeight: "bold" }}>
-          {params.data.ORIGIN_PRICE?.toLocaleString("en-US",)}
+        return <span style={{ color: params.data.OPEN_PRICE < 0 ? "#ff0000" : "#000000", fontWeight: "bold" }}>
+          {params.data.OPEN_PRICE?.toLocaleString("en-US",)}
         </span>
       }
     },
@@ -660,6 +660,7 @@ const TINHLIEU = () => {
         </span>
       }
     },
+    { field: "NCC", headerName: "NCC", width: 100 },
   ]
   const column_mrp_all = [
     { field: "M_CODE", headerName: "M_CODE", width: 90 },
